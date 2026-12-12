@@ -1,0 +1,125 @@
+/*
+ * Luminyra tokens. Plain CSS custom properties; no Tailwind needed.
+ *
+ * Every color is written once as light-dark(light, dark). The page follows the
+ * system by default; `.light` or `.dark` forces either scheme on the document
+ * or on any part of it, and the two can nest.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --lm-radius: 0.5rem;
+  --lm-duration: 150ms;
+}
+
+.light {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+/*
+ * The colors are declared again on every scope, not only on :root. Browsers
+ * pick a light-dark() value where it is used, but a build that targets older
+ * browsers rewrites light-dark() into variables that settle where they are
+ * declared. Declaring on each scope keeps nested `.light` and `.dark` right
+ * either way.
+ */
+:root,
+.light,
+.dark {
+  /* Neutral scale. Each step has a fixed job; see DESIGN.md. */
+  --lm-neutral-100: light-dark(#fafafa, #0b0b0b);
+  --lm-neutral-200: light-dark(#f4f4f4, #111111);
+  --lm-neutral-300: light-dark(#ededed, #1c1c1c);
+  --lm-neutral-400: light-dark(#e5e5e5, #2a2a2a);
+  --lm-neutral-500: light-dark(#cccccc, #434343);
+  --lm-neutral-600: light-dark(#ababab, #5e5e5e);
+  --lm-neutral-700: light-dark(#868686, #7b7b7b);
+  --lm-neutral-800: light-dark(#6c6c6c, #8f8f8f);
+  --lm-neutral-900: light-dark(#525252, #a3a3a3);
+  --lm-neutral-1000: light-dark(#0a0a0a, #fafafa);
+
+  /* Accent scale, anchored at #c2506a (light 700) and #f4a3b1 (dark 700). */
+  --lm-accent-100: light-dark(#fdf2f3, #3c1f24);
+  --lm-accent-200: light-dark(#fedfe3, #502b32);
+  --lm-accent-300: light-dark(#f9c9d0, #713944);
+  --lm-accent-400: light-dark(#f5aeb9, #8e4c59);
+  --lm-accent-500: light-dark(#ee8fa0, #ac606e);
+  --lm-accent-600: light-dark(#da6f84, #d07c8b);
+  --lm-accent-700: light-dark(#c2506a, #f4a3b1);
+  --lm-accent-800: light-dark(#a83f55, #f8c0ca);
+  --lm-accent-900: light-dark(#802a3f, #fad7dc);
+  --lm-accent-1000: light-dark(#571a29, #ffedef);
+
+  /* Semantic names. Pages use these before reaching for a step. */
+  --lm-background: var(--lm-neutral-100);
+  --lm-surface: light-dark(#ffffff, #171717);
+  --lm-sunk: light-dark(var(--lm-neutral-200), var(--lm-neutral-300));
+  --lm-ink: var(--lm-neutral-1000);
+  --lm-muted: var(--lm-neutral-900);
+  --lm-line: var(--lm-neutral-400);
+  --lm-accent: var(--lm-accent-700);
+  --lm-accent-hover: var(--lm-accent-800);
+  --lm-accent-ink: light-dark(var(--lm-accent-800), var(--lm-accent-700));
+  --lm-on-accent: light-dark(#ffffff, #0b0b0b);
+  --lm-focus: var(--lm-accent-700);
+
+  --lm-danger: light-dark(#c62828, #f87171);
+  --lm-success: light-dark(#15803d, #4ade80);
+  --lm-warning: light-dark(#b45309, #fbbf24);
+  --lm-on-danger: light-dark(#ffffff, #0b0b0b);
+
+  /* Materials. The edge is a 1px ring; the background ring under it keeps the edge the same on any page. */
+  --lm-edge: light-dark(#00000014, #ffffff1f);
+  --lm-shade-faint: light-dark(#00000005, #0000001f);
+  --lm-shade-soft: light-dark(#0000000a, #00000033);
+  --lm-shade-deep: light-dark(#0000000f, #00000052);
+
+  --lm-shadow-base:
+    0 0 0 1px var(--lm-edge),
+    0 0 0 1px var(--lm-background);
+  --lm-shadow-small:
+    0 0 0 1px var(--lm-edge),
+    0 0 0 1px var(--lm-background),
+    0 2px 2px var(--lm-shade-soft);
+  --lm-shadow-medium:
+    0 0 0 1px var(--lm-edge),
+    0 0 0 1px var(--lm-background),
+    0 2px 2px var(--lm-shade-soft),
+    0 8px 8px -8px var(--lm-shade-soft);
+  --lm-shadow-menu:
+    0 0 0 1px var(--lm-edge),
+    0 0 0 1px var(--lm-background),
+    0 1px 1px var(--lm-shade-faint),
+    0 4px 8px -4px var(--lm-shade-soft),
+    0 16px 24px -8px var(--lm-shade-deep);
+  --lm-shadow-modal:
+    0 0 0 1px var(--lm-edge),
+    0 0 0 1px var(--lm-background),
+    0 1px 1px var(--lm-shade-faint),
+    0 8px 16px -4px var(--lm-shade-soft),
+    0 24px 32px -8px var(--lm-shade-deep);
+}
+
+/*
+ * Negative tracking tightens Latin text. Chinese, Japanese, and Korean glyphs
+ * already fill their em box, so those languages keep their natural spacing.
+ */
+:root,
+[lang] {
+  --lm-tracking-scale: 1;
+}
+
+[lang]:is(:lang(zh), :lang(ja), :lang(ko)) {
+  --lm-tracking-scale: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lm-duration: 0ms;
+  }
+}
