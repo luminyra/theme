@@ -15,7 +15,7 @@ export async function build(candidates) {
   return compiler.build(candidates);
 }
 
-/* Every `--lm-name: value;` declaration. Each color is declared once. */
+/* Every `--lm-name: value;` declaration. Each token is declared once. */
 export function readTokens() {
   const map = new Map();
   for (const [, name, value] of tokensCss.matchAll(/(--lm-[\w-]+):\s*([^;]+);/g)) {
@@ -24,31 +24,41 @@ export function readTokens() {
   return map;
 }
 
-/* The opaque hex color a token has in the light or dark scheme. */
+/* The literal color a token has in one scheme, as `oklch(l c h)`. */
 export function resolve(map, name, scheme) {
   const value = map.get(name);
   assert.ok(value, `${name} is defined`);
-  return pick(map, value, scheme);
-}
-
-function pick(map, value, scheme) {
   const pair = value.match(/^light-dark\((.+),\s*([^,]+)\)$/);
-  if (pair) return pick(map, pair[scheme === "light" ? 1 : 2].trim(), scheme);
-  const ref = value.match(/^var\((--lm-[\w-]+)\)$/);
+  const picked = pair ? pair[scheme === "light" ? 1 : 2].trim() : value;
+  const ref = picked.match(/^var\((--lm-[\w-]+)\)$/);
   if (ref) return resolve(map, ref[1], scheme);
-  assert.match(value, /^#[0-9a-f]{6}$/i, `${value} is an opaque hex color`);
-  return value.toLowerCase();
+  assert.match(picked, /^oklch\([\d.]+ [\d.]+ [\d.]+\)$/, `${name} is an opaque OKLCH color`);
+  return picked;
 }
 
-export function rgb(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return `rgb(${r}, ${g}, ${b})`;
+/* An opaque `oklch(l c h)` as sRGB channels from 0 to 1, clipped to the gamut as browsers do. */
+export function srgb(color) {
+  const [L, C, H] = color.match(/[\d.]+/g).map(Number);
+  const a = C * Math.cos((H * Math.PI) / 180);
+  const b = C * Math.sin((H * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const linear = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  return linear.map((c) => {
+    const v = Math.min(1, Math.max(0, c));
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+  });
 }
 
+/* WCAG contrast ratio of two opaque colors. */
 export function contrast(a, b) {
-  const luminance = (hex) => {
-    const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-    const [r, g, bl] = channels.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const luminance = (color) => {
+    const [r, g, bl] = srgb(color).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
   };
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
