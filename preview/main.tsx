@@ -167,11 +167,15 @@ function App() {
         <section className="flex flex-col gap-4">
           <h2 className="text-heading-20">局部配色</h2>
           <p className="text-copy-14 text-muted">
-            <code className="font-mono">.dark</code> 和 <code className="font-mono">.light</code>{" "}
-            可以加在任何元素上，这块区域里的颜色和材质跟着切换，也可以互相嵌套。
+            <code className="font-mono">.dark</code>、<code className="font-mono">.light</code> 或{" "}
+            <code className="font-mono">data-theme</code>{" "}
+            可以加在任何元素上，这块区域里的颜色、材质和 <code className="font-mono">dark:</code>{" "}
+            变体跟着切换。可以互相嵌套，离得最近的那层说了算。
           </p>
-          <Scope className="dark" title=".dark">
-            <Scope className="light" title=".light 套在 .dark 里" />
+          <Scope scope={{ className: "dark" }} title=".dark">
+            <Scope scope={{ className: "light" }} title=".light 套在 .dark 里">
+              <Scope scope={{ "data-theme": "dark" }} title='data-theme="dark" 再套一层' />
+            </Scope>
           </Scope>
         </section>
       </main>
@@ -179,10 +183,22 @@ function App() {
   );
 }
 
-function Scope({ className, title, children }: { className: string; title: string; children?: ReactNode }) {
+type ScopeProps = {
+  scope: { className?: string; "data-theme"?: "light" | "dark" };
+  title: string;
+  children?: ReactNode;
+};
+
+function Scope({ scope: { className = "", ...attributes }, title, children }: ScopeProps) {
   return (
-    <div className={`${className} flex flex-col gap-4 rounded-lg bg-background p-6 text-ink`}>
-      <p className="font-mono text-label-12 text-muted">{title}</p>
+    <div {...attributes} className={`${className} flex flex-col gap-4 rounded-lg bg-background p-6 text-ink`}>
+      <p className="flex justify-between font-mono text-label-12 text-muted">
+        <span>{title}</span>
+        <span>
+          dark: <span className="dark:hidden">否</span>
+          <span className="hidden dark:inline">是</span>
+        </span>
+      </p>
       <div className="grid gap-6 md:grid-cols-3">
         <article className="material-small p-5">
           <h3 className="text-label-14">small</h3>

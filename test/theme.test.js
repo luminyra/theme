@@ -6,6 +6,16 @@ test("tokens.css is plain CSS", () => {
   assert.doesNotMatch(tokensCss, /@(theme|utility|apply|custom-variant|variant|plugin|source)\b/);
 });
 
+test("every token sits in the theme layer", () => {
+  const code = tokensCss.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+  assert.ok(code.startsWith("@layer theme {") && code.endsWith("}"), "tokens.css is one @layer theme block");
+  assert.equal(code.match(/@layer/g).length, 1);
+});
+
+test("colors are opaque OKLCH or OKLCH with alpha", () => {
+  assert.doesNotMatch(tokensCss, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+});
+
 test("theme.css only reads tokens that exist", () => {
   const defined = new Set(tokensCss.match(/--lm-[\w-]+(?=:)/g));
   for (const [, name] of themeCss.matchAll(/var\((--lm-[\w-]+)\)/g)) {
@@ -59,8 +69,19 @@ test("utilities read the tokens at run time", async () => {
   assert.match(css, /letter-spacing: var\(--tw-tracking, calc\(-0\.02em \* var\(--lm-tracking-scale\)\)\)/);
 });
 
-test("dark: follows .dark and the system outside .light", async () => {
+test("dark: is scoped to the nearest scheme", async () => {
   const css = await build(["dark:bg-surface"]);
-  assert.match(css, /:where\(\.dark, \.dark \*\)/);
-  assert.match(css, /@media \(prefers-color-scheme: dark\)[\s\S]*:where\(:not\(\.light, \.light \*\)\)/);
+  const scope = String.raw`@scope \(.dark, \[data-theme="dark"\]\) to \(.light, \[data-theme="light"\]\)`;
+  assert.match(css, new RegExp(String.raw`${scope} \{\s*\.dark\\:bg-surface:where\(:scope, :scope \*\)`));
+  assert.match(
+    css,
+    /@media \(prefers-color-scheme: dark\) \{\s*@scope \(:root:not\(\.light, \[data-theme="light"\]\)\) to \(\.light, \[data-theme="light"\]\)/,
+  );
+});
+
+test("the scheme scopes match between the tokens and dark:", () => {
+  for (const selector of [".light", ".dark", '[data-theme="light"]', '[data-theme="dark"]']) {
+    assert.ok(tokensCss.includes(`${selector}`), `tokens.css declares ${selector}`);
+    assert.ok(themeCss.includes(`${selector}`), `theme.css matches ${selector}`);
+  }
 });

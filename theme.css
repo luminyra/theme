@@ -5,15 +5,23 @@
 
 @import "./tokens.css";
 
-/* `dark:` matches what the tokens show: `.dark`, or a dark system outside `.light`. */
+/*
+ * `dark:` matches exactly where the tokens are dark: inside the nearest `.dark`
+ * or `data-theme="dark"` scope, or under a dark system outside any light scope.
+ * @scope stops at the next light scope, so nested scopes resolve like the tokens.
+ */
 @custom-variant dark {
-  &:where(.dark, .dark *) {
-    @slot;
+  @scope (.dark, [data-theme="dark"]) to (.light, [data-theme="light"]) {
+    &:where(:scope, :scope *) {
+      @slot;
+    }
   }
 
   @media (prefers-color-scheme: dark) {
-    &:where(:not(.light, .light *)) {
-      @slot;
+    @scope (:root:not(.light, [data-theme="light"])) to (.light, [data-theme="light"]) {
+      &:where(:scope, :scope *) {
+        @slot;
+      }
     }
   }
 }
