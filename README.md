@@ -44,13 +44,25 @@ Without Tailwind CSS:
 }
 ```
 
-The theme names Noto Sans SC but does not ship font files. Load the font in the application.
+The theme names Noto Sans SC but does not ship font files. Load the font in the application, for example with `@fontsource-variable/noto-sans-sc`.
 
 ## Light and dark
 
-The page follows the system. Add `class="light"` or `class="dark"` to the document element to force a scheme, or to any element to change only that part of the page. The classes nest, and Tailwind's `dark:` variant follows them. Prefer the tokens over `dark:` utilities; the tokens already switch.
+The page follows the system. To force a scheme, put `class="light"` or `class="dark"` on the document element, or on any element to change only that part of the page. `data-theme="light"` and `data-theme="dark"` work the same way. Scopes nest, and the nearest one wins, for the tokens and for Tailwind's `dark:` variant alike.
 
-Each color is written once as `light-dark(light, dark)`, which needs Chrome 123, Firefox 120, or Safari 17.5. Builds that target older browsers, such as Vite's and Next.js's, rewrite `light-dark()` into variables. The tokens are declared on `:root`, `.light`, and `.dark` so nested scopes stay correct either way; the browser tests check both forms.
+Prefer the tokens over `dark:` utilities. The tokens already switch.
+
+With [next-themes](https://github.com/pacocoursey/next-themes), either attribute works:
+
+```tsx
+<html lang="zh-CN" suppressHydrationWarning>
+  <body>
+    <ThemeProvider attribute="class">{children}</ThemeProvider>
+  </body>
+</html>
+```
+
+The tokens use `light-dark()`, and `dark:` uses `@scope`. Both work in Chrome 123, Firefox 146, and Safari 17.5 or later. Vite and Next.js builds for older browsers rewrite `light-dark()` into variables that settle where they are declared, so the tokens are declared again on every scope. The browser tests check nested scopes in Chromium, Firefox, and WebKit, with and without that rewrite.
 
 ## Colors
 
@@ -69,7 +81,7 @@ Two scales, `neutral` and `accent`, run from 100 to 1000. Each step has the same
 | 900 | Secondary text and icons |
 | 1000 | Primary text and icons |
 
-Neutral steps are pure grays. The accent is anchored at `#c2506a` (light 700) and `#f4a3b1` (dark 700). The theme owns the `neutral` name and removes Tailwind's `neutral-50`…`950`, so `neutral-500` is the hover border, not a mid gray.
+Colors are written in OKLCH. Neutral steps are pure grays. The accent is anchored at `oklch(0.586 0.147 8.7)` (light 700) and `oklch(0.798 0.097 8.2)` (dark 700). The theme owns the `neutral` name and removes Tailwind's `neutral-50`…`950`, so `neutral-500` is the hover border, not a mid gray.
 
 Pages use the semantic names first:
 
@@ -117,6 +129,34 @@ The edge is part of the shadow (`--lm-shadow-*`), not a border. Dark mode uses a
 
 Color transitions use `--lm-duration` (150ms), which drops to zero under `prefers-reduced-motion: reduce`.
 
+## Overriding tokens
+
+Every token sits in the `theme` cascade layer, so a page's own unlayered CSS overrides it, whatever the import order or specificity.
+
+```css
+:root {
+  --lm-radius: 0.375rem;
+}
+```
+
+Colors that differ between schemes are declared on each scope, so override them on the same selectors, as `light-dark()` pairs. A different brand replaces the whole accent scale this way:
+
+```css
+:root,
+.light,
+.dark,
+[data-theme="light"],
+[data-theme="dark"] {
+  --lm-accent-100: light-dark(oklch(0.97 0.014 250), oklch(0.28 0.05 250));
+  /* … 200 to 900 … */
+  --lm-accent-1000: light-dark(oklch(0.32 0.1 250), oklch(0.961 0.02 250));
+}
+```
+
+Tune each step for the new hue rather than changing the hue alone. At the same lightness and chroma, most hues give white text on the light `accent` less than 4.5:1 contrast. Check the result against the pairs in `test/theme.test.js`.
+
+If the page uses its own cascade layers, declare `theme` first, as Tailwind does: `@layer theme, base, components, utilities;`.
+
 ## Versioning
 
 Releases follow semver; see [CHANGELOG.md](CHANGELOG.md). Removing or renaming a token, utility, or material, or changing the job of a step, is a breaking change. Adjusting a color value or shadow depth is not, but the changelog says so.
@@ -129,8 +169,8 @@ Node 24 and pnpm 12.
 pnpm install
 pnpm dev            # preview at preview/
 pnpm test           # compiled output and contrast
-pnpm exec playwright install chromium
-pnpm test:browser   # nested schemes in Chromium
+pnpm exec playwright install chromium firefox webkit
+pnpm test:browser   # nested schemes in three engines
 ```
 
 To release, update `version` in `package.json` and the changelog, then push a `vX.Y.Z` tag. The release workflow checks the tag against `package.json` and publishes to npm with provenance.
