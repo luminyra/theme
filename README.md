@@ -1,10 +1,10 @@
-<img align="right" src="https://images.luminyra.dev/luminyra/github/theme/logo.webp" alt="Five color swatches joined by a brass pivot." width="96" height="96">
+<img align="right" src="https://images.luminyra.dev/luminyra/github/theme/logo-v4.webp" alt="A fan of paint swatches." width="96" height="96">
 
 # theme
 
 `@luminyra/theme` is the shared theme for Luminyra front ends: color scales, type styles, radius, shadows, and materials. It ships two CSS files and nothing else: no component classes and no React components.
 
-<p align="center"><img src="https://images.luminyra.dev/luminyra/github/theme/cover.webp" alt="A fan of color swatches beside light and dark sample cards and a teal pencil." width="640"></p>
+<p align="center"><img src="https://images.luminyra.dev/luminyra/github/theme/cover-v4.webp" alt="A fan of paint swatches sits beside a two-tone brush stroke." width="640"></p>
 
 | Import | File | For |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ The theme names Noto Sans SC but does not ship font files. Load the font in the 
 
 ## Light and dark
 
-<p align="center"><a href="https://images.luminyra.dev/luminyra/github/theme/demo.webp"><img src="https://images.luminyra.dev/luminyra/github/theme/demo.webp" alt="The same --lm-surface token gives a card a light background in light mode and a dark background in dark mode." width="760"></a></p>
+<p align="center"><a href="https://images.luminyra.dev/luminyra/github/theme/demo-v4.webp"><img src="https://images.luminyra.dev/luminyra/github/theme/demo-v4.webp" alt="Both cards use var(--lm-surface). The surface switches from white in light mode to dark gray in dark mode." width="760"></a></p>
 
 The page follows the system. To force a scheme, put `class="light"` or `class="dark"` on the document element, or on any element to change only that part of the page. `data-theme="light"` and `data-theme="dark"` work the same way. Scopes nest, and the nearest one wins, for the tokens and for Tailwind's `dark:` variant alike.
 
