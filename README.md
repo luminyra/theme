@@ -1,4 +1,4 @@
-<img align="right" src="https://images.luminyra.dev/luminyra/github/theme/logo-v4.webp" alt="A fan of paint swatches." width="96" height="96">
+<img align="right" src="https://images.luminyra.dev/luminyra/github/theme/logo-v5.webp" alt="A fan of cream, coral, and dark brown color swatches." width="96" height="96">
 
 # theme
 
