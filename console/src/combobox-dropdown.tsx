@@ -16,6 +16,7 @@ export function ComboboxDropdown({
   className,
   "aria-label": label,
   "aria-invalid": invalid,
+  "aria-describedby": describedBy,
 }: {
   id?: string;
   items: Option[];
@@ -26,12 +27,13 @@ export function ComboboxDropdown({
   className?: string;
   "aria-label"?: string;
   "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }) {
   const { t } = useTranslation();
   const selected = items.find((o) => o.value === value) ?? null;
   return (
     <Combobox items={items} value={selected} onValueChange={(o: Option | null) => onChange(o?.value ?? "")} disabled={disabled} autoHighlight>
-      <ComboboxInput id={id} aria-label={label} aria-invalid={invalid} placeholder={placeholder} showClear={!!selected} className={cn("w-full", className)} />
+      <ComboboxInput id={id} aria-label={label} aria-invalid={invalid} aria-describedby={describedBy} placeholder={placeholder} showClear={!!selected} className={cn("w-full", className)} />
       <ComboboxContent>
         <ComboboxEmpty>{t("common.noMatches")}</ComboboxEmpty>
         <ComboboxList>

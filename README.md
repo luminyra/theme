@@ -153,7 +153,8 @@ The brand color, blue unless a console says otherwise, is kept for what is press
 | `bg-sheet` | The page |
 | `--lm-sheet-raised`, `--lm-sheet-sunk`, `--lm-sheet-float` | A card on it, a table's head or a tile, and what floats, such as a menu |
 | `--lm-sheet-ink`, `--lm-sheet-muted` | Text, and secondary text |
-| `--lm-sheet-line`, `--lm-sheet-line-strong` | The hairline of a card or between rows, and the edge of a field, which contrasts at least 3 to 1 |
+| `--lm-sheet-line`, `--lm-sheet-line-strong` | The hairline of a card or between rows, and the edge of a checkbox and the like, which contrasts at least 3 to 1 |
+| `control` | A field: its light edge, and how it looks when pointed at, in use, wrong, off or only to be read. The edge alone is below 3 to 1, so give every field a label, and a placeholder where it helps; `prefers-contrast: more` darkens it. |
 | `bg-brand`, `bg-brand-wash`, `text-brand-ink` | What is pressed, what is selected, and a link |
 | `picture` | The product's drawing, whole on its own paper, with its corners rounded, dimmed in the dark. Keep it small on a page of data. |
 | `pill` with `pill-ok`, `pill-warn`, `pill-bad`, `pill-off`, `pill-info` | A state, as a dot and a word |

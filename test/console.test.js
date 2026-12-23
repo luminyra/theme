@@ -75,7 +75,7 @@ test("text on pages, cards, bars, pills and tints meets WCAG AA", () => {
   }
 });
 
-test("the edge of a field and the ring of what has the focus are seen, at 3 to 1", () => {
+test("the edge of a checkbox and the ring of what has the focus are seen, at 3 to 1", () => {
   for (const scheme of schemes) {
     for (const paper of ["--lm-sheet", "--lm-sheet-raised"]) {
       atLeast(3, "--lm-sheet-line-strong", paper, scheme);

@@ -64,6 +64,10 @@
     /* What waits, such as changes to be published. */
     --waiting-wash: color-mix(in oklab, var(--lm-warn) 11%, transparent);
     --console-shade: light-dark(rgb(16 24 40 / 0.05), rgb(0 0 0 / 0.3));
+    /* A button is raised off a card, in the dark by a lighter face. */
+    --button: light-dark(var(--lm-sheet-raised), oklch(0.262 0.006 265));
+    --button-hover: light-dark(var(--lm-sheet), oklch(0.292 0.007 265));
+    --button-shade: light-dark(rgb(16 24 40 / 0.04), rgb(0 0 0 / 0.2));
     --console-lift: light-dark(rgb(16 24 40 / 0.12), rgb(0 0 0 / 0.45));
   }
 }
@@ -166,7 +170,7 @@
 
 @theme inline {
   --color-sidebar-muted: var(--sidebar-muted);
-  /* TailAdmin's shadow-theme-xs, under buttons and inputs. */
+  --shadow-button: 0 1px 1px 0 var(--button-shade);
   --shadow-soft: 0 1px 2px 0 var(--console-shade);
   --color-waiting-wash: var(--waiting-wash);
   --color-background: var(--background);

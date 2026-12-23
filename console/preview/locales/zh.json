@@ -65,6 +65,12 @@
     "calendar": "日期",
     "tabs": "标签页",
     "all": "全部",
-    "pages": "页面"
+    "pages": "页面",
+    "expires": "到期日",
+    "starts": "开始时间",
+    "fieldStates": "输入框和按钮的各种状态",
+    "off": "已停用",
+    "kept": "只读",
+    "keptHint": "可以复制，不能修改。"
   }
 }

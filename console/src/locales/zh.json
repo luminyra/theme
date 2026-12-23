@@ -43,6 +43,12 @@
     "showOptions": "显示选项",
     "time": "时间"
   },
+  "dates": {
+    "pick": "选择日期",
+    "time": "时间",
+    "since": "{{day}}起",
+    "until": "{{day}}止"
+  },
   "finder": {
     "button": "搜索",
     "close": "关闭",

@@ -22,6 +22,7 @@ export function SelectDropdown({
   className,
   "aria-label": label,
   "aria-invalid": invalid,
+  "aria-describedby": describedBy,
 }: {
   id?: string;
   items: Option[];
@@ -33,10 +34,11 @@ export function SelectDropdown({
   className?: string;
   "aria-label"?: string;
   "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }) {
   return (
     <Select items={items} value={value} onValueChange={(v) => onChange(String(v ?? ""))} disabled={disabled}>
-      <SelectTrigger id={id} size={size} aria-label={label} aria-invalid={invalid} className={cn("w-full", className)}>
+      <SelectTrigger id={id} size={size} aria-label={label} aria-invalid={invalid} aria-describedby={describedBy} className={cn("w-full", className)}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>

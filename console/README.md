@@ -20,7 +20,7 @@ It ships TypeScript source, which the console's Vite compiles. What it needs, fr
 | The overview | `overview`: `Counts`, `Todos`, `Picture` and their columns |
 | Lists | `data-table/*`, `cells`, `row-menu`, `tags`, `when` |
 | Detail pages | `detail-header`, `section`, `facts` |
-| Forms and dialogs | `form-dialog`, `form-section`, `form-field`, `confirm-dialog`, `secret-dialog`, `select-dropdown`, `combobox-dropdown`, `check-list`, `tag-input`, `segmented`, `accent-picker` |
+| Forms and dialogs | `form-dialog`, `form-section`, `form-field`, `confirm-dialog`, `secret-dialog`, `select-dropdown`, `combobox-dropdown`, `check-list`, `tag-input`, `date-picker`, `segmented`, `accent-picker` |
 | States | `error-alert`, `empty-state`, `booting`, `ui/skeleton` |
 | Signing in | `entry-page`, with the `look-menus` for the language and the scheme in its corner; `lib/ward` signs in at [ward](https://github.com/luminyra/ward), keeps the session in the tab and renews it; `lib/oidc` holds the protocol's checks alone |
 | Basic controls | `ui/*`, [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com) |

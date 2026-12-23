@@ -65,6 +65,12 @@
     "calendar": "Dates",
     "tabs": "Tabs",
     "all": "All",
-    "pages": "Pages"
+    "pages": "Pages",
+    "expires": "Expires",
+    "starts": "Starts",
+    "fieldStates": "Fields and buttons in their states",
+    "off": "Turned off",
+    "kept": "Only to read",
+    "keptHint": "It can be copied, but not changed."
   }
 }

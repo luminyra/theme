@@ -6,7 +6,8 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "./ui/field";
 // FormField lays out one field of a react-hook-form form the way shadcn's
 // Field does: its label, the control, a description and the field's
 // validation error. The description sits outside the label, so the
-// control's accessible name is the label alone.
+// control's accessible name is the label alone; it and the error describe
+// the control.
 export function FormField<T extends FieldValues, N extends FieldPath<T>, R = T>({
   control,
   name,
@@ -20,10 +21,12 @@ export function FormField<T extends FieldValues, N extends FieldPath<T>, R = T>(
   label?: ReactNode;
   description?: ReactNode;
   className?: string;
-  children: (field: ControllerRenderProps<T, N> & { id: string; "aria-invalid": boolean }) => ReactNode;
+  children: (field: ControllerRenderProps<T, N> & { id: string; "aria-invalid": boolean; "aria-describedby": string | undefined }) => ReactNode;
 }) {
   // Two forms on a page may both have a "name".
   const id = `${useId()}-${name}`;
+  const hint = `${id}-hint`;
+  const error = `${id}-error`;
   return (
     <Controller
       control={control}
@@ -31,9 +34,9 @@ export function FormField<T extends FieldValues, N extends FieldPath<T>, R = T>(
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid} className={className}>
           {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
-          {children({ ...field, id, "aria-invalid": fieldState.invalid })}
-          {description && <FieldDescription>{description}</FieldDescription>}
-          {fieldState.error && <FieldError errors={[fieldState.error]} />}
+          {children({ ...field, id, "aria-invalid": fieldState.invalid, "aria-describedby": [fieldState.error && error, description && hint].filter(Boolean).join(" ") || undefined })}
+          {fieldState.error && <FieldError id={error} errors={[fieldState.error]} />}
+          {description && <FieldDescription id={hint}>{description}</FieldDescription>}
         </Field>
       )}
     />

@@ -39,6 +39,12 @@
     --lm-sheet-line: light-dark(oklch(0.915 0.004 265), oklch(0.300 0.006 265));
     --lm-sheet-line-strong: light-dark(oklch(0.648 0.010 265), oklch(0.525 0.010 265));
 
+    /* The edge of a field and of a button, a step darker than a card's, and darker still when pointed at. A field in the dark is sunk a little into its card; one that is off or only to be read is gray. */
+    --lm-field: light-dark(oklch(1 0 0), oklch(0.194 0.004 265));
+    --lm-field-line: light-dark(oklch(0.862 0.008 265), oklch(0.375 0.008 265));
+    --lm-field-line-hover: light-dark(oklch(0.740 0.012 265), oklch(0.510 0.010 265));
+    --lm-field-off: light-dark(oklch(0.968 0.003 265), oklch(0.235 0.005 265));
+
     /* State, as text on the sheet, on a card and on its own pill. */
     --lm-ok: light-dark(oklch(0.480 0.080 165), oklch(0.760 0.095 165));
     --lm-warn: light-dark(oklch(0.500 0.118 58), oklch(0.800 0.120 75));
@@ -54,6 +60,18 @@
     --lm-tint-7: light-dark(oklch(0.920 0.036 210), oklch(0.320 0.036 210));
     --lm-tint-8: light-dark(oklch(0.865 0.045 165), oklch(0.385 0.045 165));
     --lm-on-tint: light-dark(oklch(0.330 0.020 265), oklch(0.905 0.006 265));
+  }
+
+  /* Who asks the system for more contrast gets edges that stand out by themselves. */
+  @media (prefers-contrast: more) {
+    :root,
+    .light,
+    .dark,
+    [data-theme="light"],
+    [data-theme="dark"] {
+      --lm-field-line: light-dark(oklch(0.495 0.010 265), oklch(0.735 0.008 265));
+      --lm-field-line-hover: var(--lm-sheet-ink);
+    }
   }
 }
 
@@ -95,6 +113,68 @@
   outline-offset: -1px;
   @variant dark {
     filter: brightness(0.86) saturate(0.92);
+  }
+}
+
+/*
+ * A field: a text input, a select, a box of tags, or a group around an input
+ * with an icon. It shows by itself whether it is pointed at, in use, wrong,
+ * off or only to be read, whether the state is its own or that of the input
+ * inside it.
+ */
+@utility control {
+  border: 1px solid var(--lm-field-line);
+  border-radius: 0.75rem;
+  outline: none;
+  color: var(--lm-sheet-ink);
+  background-color: var(--lm-field);
+  box-shadow: 0 1px 1px light-dark(oklch(0.21 0.034 265 / 0.03), transparent);
+  line-height: 1.4375rem;
+  transition:
+    border-color 150ms,
+    background-color 150ms,
+    box-shadow 150ms;
+
+  /* All fields write in one size, whatever the size around them. iOS zooms in on one below 16px. */
+  && {
+    font-size: 0.9375rem;
+    @media (max-width: 47.99rem), (pointer: coarse) {
+      font-size: 1rem;
+    }
+  }
+  &::placeholder {
+    color: var(--lm-sheet-muted);
+    opacity: 1;
+  }
+  &:hover {
+    border-color: var(--lm-field-line-hover);
+  }
+  &:is(input:read-only, textarea:read-only, :has(> :is(input, textarea):read-only)) {
+    border-color: var(--lm-sheet-line);
+    background-color: var(--lm-field-off);
+    box-shadow: none;
+  }
+  &:is(:focus-visible, [data-popup-open], :has(:is(input, textarea):focus-visible)) {
+    border-color: var(--lm-brand-ink);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--lm-brand-ink) 16%, transparent);
+  }
+  &:is([aria-invalid="true"], :has([aria-invalid="true"])) {
+    border-color: var(--lm-bad);
+  }
+  &:is([aria-invalid="true"], :has([aria-invalid="true"])):is(:focus-visible, [data-popup-open], :has(:is(input, textarea):focus-visible)) {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--lm-bad) 16%, transparent);
+  }
+  &:is(:disabled, [data-disabled], :has(> :is(input, textarea):disabled)) {
+    border-color: var(--lm-sheet-line);
+    color: var(--lm-sheet-muted);
+    background-color: var(--lm-field-off);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    &:is(:focus-visible, [data-popup-open], :has(:is(input, textarea):focus-visible)) {
+      outline: 2px solid Highlight;
+    }
   }
 }
 

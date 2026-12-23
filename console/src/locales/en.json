@@ -43,6 +43,12 @@
     "showOptions": "Show options",
     "time": "Time"
   },
+  "dates": {
+    "pick": "Pick a date",
+    "time": "Time",
+    "since": "From {{day}}",
+    "until": "Until {{day}}"
+  },
   "finder": {
     "button": "Search",
     "close": "Close",
