@@ -1,3 +1,4 @@
+import { lookParams } from "./look.ts";
 import { authorizeURL, type Callback, challenge, checkDiscovery, checkIDToken, type Discovery, discoveryURL, endSessionURL, needsRefresh, parseCallback, randomToken, redirectURI, tokenRequest, tokensFrom, type Tokens } from "./oidc.ts";
 
 // Signing in at ward in the browser: the console sends the browser to
@@ -80,7 +81,7 @@ export function createWard(keys: { pending: string; session: string }) {
     const d = await discover(p.issuer);
     const pending: Pending = { issuer: p.issuer, client_id: p.client_id, state: randomToken(), nonce: randomToken(), verifier: randomToken(), redirect_uri: redirectURI(window.location), back: window.location.hash };
     sessionStorage.setItem(keys.pending, JSON.stringify(pending));
-    window.location.replace(authorizeURL(d, { clientID: p.client_id, redirectURI: pending.redirect_uri, state: pending.state, nonce: pending.nonce, challenge: await challenge(pending.verifier) }));
+    window.location.replace(authorizeURL(d, { clientID: p.client_id, redirectURI: pending.redirect_uri, state: pending.state, nonce: pending.nonce, challenge: await challenge(pending.verifier), look: lookParams() }));
   }
 
   // finish trades the code of a callback for tokens, after checking that it
@@ -147,7 +148,7 @@ export function createWard(keys: { pending: string; session: string }) {
     const t = load();
     if (!t) return null;
     try {
-      return endSessionURL(await discover(t.issuer), { clientID: t.client_id, idToken: t.id_token, redirectURI: redirectURI(window.location) });
+      return endSessionURL(await discover(t.issuer), { clientID: t.client_id, idToken: t.id_token, redirectURI: redirectURI(window.location), look: lookParams() });
     } catch {
       return null;
     }

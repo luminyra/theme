@@ -1,7 +1,7 @@
 {
   "name": "@luminyra/console",
   "version": "0.1.0",
-  "description": "What Luminyra's consoles share: the shell, tables, forms, dialogs, tickets and sign-in pages, in the ticket look.",
+  "description": "What Luminyra's consoles share: the shell, tables, forms, dialogs, overviews and sign-in pages, in one look.",
   "license": "MIT",
   "repository": {
     "type": "git",

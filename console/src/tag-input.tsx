@@ -10,7 +10,7 @@ const splitList = (text: string) => text.split(/[,\s]+/).filter(Boolean);
 // and suggestions under the field add a known name with one click. The
 // value is the list as comma-separated text, as the forms keep it. show
 // writes a name that stands for something, such as * for all.
-export function TagInput({ id, value, onChange, placeholder, suggestions = [], mono, show, "aria-invalid": invalid }: { id?: string; value: string; onChange: (value: string) => void; placeholder?: string; suggestions?: { value: string; label?: string }[]; mono?: boolean; show?: (tag: string) => ReactNode; "aria-invalid"?: boolean }) {
+export function TagInput({ id, value, onChange, placeholder, suggestions = [], mono, show, "aria-label": label, "aria-invalid": invalid }: { id?: string; value: string; onChange: (value: string) => void; placeholder?: string; suggestions?: { value: string; label?: string }[]; mono?: boolean; show?: (tag: string) => ReactNode; "aria-label"?: string; "aria-invalid"?: boolean }) {
   const [draft, setDraft] = useState("");
   const [focused, setFocused] = useState(false);
   const listId = useId();
@@ -43,6 +43,7 @@ export function TagInput({ id, value, onChange, placeholder, suggestions = [], m
         <input
           id={id}
           value={draft}
+          aria-label={label}
           aria-invalid={invalid}
           aria-describedby={offered.length ? listId : undefined}
           placeholder={tags.length ? "" : placeholder}

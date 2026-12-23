@@ -21,7 +21,7 @@ export function Crumbs({ items, back }: { items: Crumb[]; back?: { label: string
   const page = items.at(-1);
   if (!page) return null;
   return (
-    <div className="mb-4 flex min-w-0 items-center">
+    <div className="mb-2 flex min-w-0 items-center">
       {back && (
         <Link to={back.to as "/"} className="flex min-w-0 items-center gap-0.5 rounded-md text-sm text-muted-foreground outline-ring hover:text-foreground focus-visible:outline-2 md:hidden">
           <ChevronLeft className="size-4 shrink-0" aria-hidden="true" />

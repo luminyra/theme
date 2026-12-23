@@ -15,12 +15,12 @@ export function AccentPicker({ menu = false, className }: { menu?: boolean; clas
   const { accent, setAccent, custom, setCustom } = useTheme();
   const input = useRef<HTMLInputElement>(null);
   const dot = menu ? "size-6" : "size-8";
-  const pick = (a: Accent, e: React.MouseEvent) => {
+  const pick = (a: Accent) => {
     if (a === "custom") {
       input.current?.click();
       return;
     }
-    setAccent(a, { x: e.clientX, y: e.clientY });
+    setAccent(a);
   };
   const Group = menu ? Menu.RadioGroup : "div";
   return (
@@ -35,9 +35,9 @@ export function AccentPicker({ menu = false, className }: { menu?: boolean; clas
             aria-label={t(`accent.names.${a}`)}
             title={t(`accent.names.${a}`)}
             data-swatch={a}
-            onClick={(e) => pick(a, e)}
+            onClick={() => pick(a)}
             className={cn(
-              "relative grid shrink-0 place-items-center rounded-full bg-(--accent-fill) text-white shadow-soft ring-1 ring-black/5 ring-inset ring-offset-2 ring-offset-popover transition-[transform,box-shadow] duration-300 ease-spring outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
+              "relative grid shrink-0 place-items-center rounded-full bg-(--accent-fill) text-white shadow-soft ring-1 ring-black/5 ring-inset ring-offset-2 ring-offset-popover transition-[transform,box-shadow] duration-150 ease-out-quint outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
               dot,
               on && "scale-110 shadow-[0_0_0_2px_var(--popover),0_0_0_4px_var(--foreground)]",
             )}

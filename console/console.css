@@ -1,5 +1,5 @@
 /* What the consoles share of their look. A console imports it after Tailwind,
-   tw-animate-css, shadcn's stylesheet, @luminyra/theme and its ticket.css:
+   tw-animate-css, shadcn's stylesheet, @luminyra/theme and its console.css:
 
      @import "@luminyra/console/styles.css";
 
@@ -13,16 +13,18 @@
    keys, IDs, names and digests. */
 @theme {
   --font-sans: "IBM Plex Sans Variable", "Noto Sans SC Variable", "Noto Sans SC", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* One step up from Tailwind's: 15px for what is read, 13px for notes. */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4375rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
 }
 
-/* A console is ward's login page with its ticket unfolded: the field holds
-   the way around, a white sheet torn along the same perforation holds the
-   page, and what the console is about is a ticket on the warm paper of its
-   drawing. The brand color is for what is pressed or selected; the drawing's
-   tints only tell things apart. The colors are the theme's (ticket.css); this
-   names them as shadcn's components do. shadcn's accent and muted are
-   surfaces; Luminyra's names for those mean its accent and its secondary
-   text, so the consoles use shadcn's. */
+/* A console is white cards on a page a shade off white, between a white
+   sidebar and top bar. The brand color is for what is pressed, selected or
+   linked. The colors are the theme's (console.css); this names them as
+   shadcn's components do. shadcn's accent and muted are surfaces; Luminyra's names for those mean its accent
+   and its secondary text, so the consoles use shadcn's. */
 @layer theme {
   :root,
   .light,
@@ -50,21 +52,19 @@
     --border: var(--lm-sheet-line);
     --input: var(--lm-sheet-line-strong);
     --ring: var(--lm-brand-ring);
-    --sidebar: var(--lm-field);
-    --sidebar-foreground: var(--lm-on-field);
-    --sidebar-muted: var(--lm-on-field-muted);
-    --sidebar-ring: var(--lm-field-ring);
-    --sidebar-primary: var(--lm-brand);
+    --sidebar: var(--lm-bar);
+    --sidebar-foreground: var(--lm-on-bar);
+    --sidebar-muted: var(--lm-on-bar-muted);
+    --sidebar-ring: var(--lm-bar-ring);
+    --sidebar-primary: var(--lm-brand-ink);
     --sidebar-primary-foreground: var(--lm-on-brand);
-    --sidebar-accent: var(--lm-sheet-sunk);
-    --sidebar-accent-foreground: var(--lm-sheet-ink);
-    --sidebar-border: transparent;
+    --sidebar-accent: var(--lm-brand-wash);
+    --sidebar-accent-foreground: var(--lm-brand-ink);
+    --sidebar-border: var(--lm-sheet-line);
     /* What waits, such as changes to be published. */
-    --waiting-wash: light-dark(#fff6e5, #33291a);
-    /* The pass of the login page. */
-    --console-pass: light-dark(#2558e8, #14214a);
-    --console-shade: light-dark(rgb(16 32 80 / 0.06), rgb(0 0 0 / 0.3));
-    --console-lift: light-dark(rgb(16 24 40 / 0.1), rgb(0 0 0 / 0.45));
+    --waiting-wash: color-mix(in oklab, var(--lm-warn) 11%, transparent);
+    --console-shade: light-dark(rgb(16 24 40 / 0.05), rgb(0 0 0 / 0.3));
+    --console-lift: light-dark(rgb(16 24 40 / 0.12), rgb(0 0 0 / 0.45));
   }
 }
 
@@ -101,8 +101,8 @@
   }
   :root[data-accent="violet"],
   [data-swatch="violet"] {
-    --accent-fill: light-dark(#7c3aed, #8b5cf6);
-    --accent-hover: light-dark(#6d28d9, #a78bfa);
+    --accent-fill: light-dark(#7c3aed, #7c4df0);
+    --accent-hover: light-dark(#6d28d9, #6f3fe6);
     --accent-on: #ffffff;
     --accent-wash: light-dark(#f3effe, #271f45);
     --accent-ink: light-dark(#6d28d9, #c4b5fd);
@@ -110,8 +110,8 @@
   }
   :root[data-accent="teal"],
   [data-swatch="teal"] {
-    --accent-fill: light-dark(#0d9488, #2dd4bf);
-    --accent-hover: light-dark(#0f766e, #5eead4);
+    --accent-fill: light-dark(#0f766e, #2dd4bf);
+    --accent-hover: light-dark(#115e59, #5eead4);
     --accent-on: light-dark(#ffffff, #042f2e);
     --accent-wash: light-dark(#e6f7f5, #123532);
     --accent-ink: light-dark(#0f766e, #5eead4);
@@ -119,8 +119,8 @@
   }
   :root[data-accent="emerald"],
   [data-swatch="emerald"] {
-    --accent-fill: light-dark(#16a34a, #4ade80);
-    --accent-hover: light-dark(#15803d, #86efac);
+    --accent-fill: light-dark(#15803d, #4ade80);
+    --accent-hover: light-dark(#166534, #86efac);
     --accent-on: light-dark(#ffffff, #052e16);
     --accent-wash: light-dark(#eaf8ef, #15331f);
     --accent-ink: light-dark(#15803d, #86efac);
@@ -128,8 +128,8 @@
   }
   :root[data-accent="orange"],
   [data-swatch="orange"] {
-    --accent-fill: light-dark(#ea580c, #fb923c);
-    --accent-hover: light-dark(#c2410c, #fdba74);
+    --accent-fill: light-dark(#c2410c, #fb923c);
+    --accent-hover: light-dark(#9a3412, #fdba74);
     --accent-on: light-dark(#ffffff, #2a1206);
     --accent-wash: light-dark(#fff2e8, #3a2416);
     --accent-ink: light-dark(#c2410c, #fdba74);
@@ -252,13 +252,12 @@
   display: none;
 }
 
-/* The scheme changes by a view transition: the new scheme is revealed
-   in a circle growing from the toggle, played by the theme provider.
-   The browser's own crossfade is turned off. */
+/* The scheme and the color change by a view transition, the browser's own
+   crossfade. */
+::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+  animation-duration: 180ms;
 }
 
 /* A table that scrolls sideways shades the edge it can scroll towards;
@@ -266,81 +265,66 @@
 [data-slot="table-container"] {
   --edge: light-dark(rgb(16 24 40 / 0.1), rgb(0 0 0 / 0.5));
   background:
-    linear-gradient(to right, var(--card), transparent) left / 1.5rem 100% no-repeat local,
-    linear-gradient(to left, var(--card), transparent) right / 1.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--card) 50%, transparent) left / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--card) 50%, transparent) right / 1.5rem 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, var(--edge), transparent) left / 0.75rem 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, var(--edge), transparent) right / 0.75rem 100% no-repeat scroll;
 }
 
-/* Motion. A page rises into place as it opens, its blocks one after
-   another; cards and figures lift a little when pointed at; placeholders
-   shimmer while their content loads. All of it is CSS, so it costs no
-   script, and the rule for reduced motion below stills it. */
+/* A state alone in a cell is a block, so that it sits on the middle of the
+   row rather than on a line of text. */
+[data-slot="table-cell"] > .pill {
+  display: flex;
+}
+
+/* Motion. A page comes in as it opens, its blocks a moment after one
+   another, and placeholders shimmer while their content loads. What moves,
+   here and in the components, moves by transform and opacity only, for 120 to
+   200 ms: nothing around it shifts, and nothing waits for it. The rule for
+   reduced motion below stills it all. */
 @theme {
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes console-rise {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.995);
-    filter: blur(2px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
+    transform: translateY(6px);
   }
 }
 
-@keyframes console-sweep {
-  from {
-    background-position: 150% 0;
-  }
-  to {
-    background-position: -50% 0;
-  }
+.page-enter > * {
+  animation: console-rise 180ms var(--ease-out-quint) backwards;
 }
+.page-enter > :nth-child(2) { animation-delay: 20ms; }
+.page-enter > :nth-child(3) { animation-delay: 40ms; }
+.page-enter > :nth-child(n + 4) { animation-delay: 60ms; }
 
-/* The blocks of a page, and the cards of a grid, rise in turn. */
-.page-enter > *,
-.stagger > * {
-  animation: console-rise 0.5s var(--ease-out-quint) backwards;
-}
-.page-enter > :nth-child(2) { animation-delay: 40ms; }
-.page-enter > :nth-child(3) { animation-delay: 80ms; }
-.page-enter > :nth-child(4) { animation-delay: 120ms; }
-.page-enter > :nth-child(5) { animation-delay: 160ms; }
-.page-enter > :nth-child(6) { animation-delay: 200ms; }
-.page-enter > :nth-child(n + 7) { animation-delay: 240ms; }
-.stagger > :nth-child(1) { animation-delay: 60ms; }
-.stagger > :nth-child(2) { animation-delay: 110ms; }
-.stagger > :nth-child(3) { animation-delay: 160ms; }
-.stagger > :nth-child(4) { animation-delay: 210ms; }
-.stagger > :nth-child(n + 5) { animation-delay: 260ms; }
-
-/* A card that can be pointed at lifts and casts a soft shadow. */
-.lift {
-  transition:
-    transform 0.3s var(--ease-out-quint),
-    box-shadow 0.3s var(--ease-out-quint),
-    border-color 0.3s var(--ease-out-quint);
-}
-.lift:hover {
-  transform: translateY(-2px);
-  border-color: var(--input);
-  box-shadow:
-    0 12px 24px -12px var(--console-lift),
-    0 4px 8px -4px var(--console-lift);
+/* sonner times its toasts at twice that. */
+[data-sonner-toaster] [data-sonner-toast] {
+  transition-duration: 180ms;
 }
 
 /* A placeholder: a band of light that sweeps across it. It is not called
    shimmer, which is a utility of shadcn's that clips to text. */
+@keyframes console-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
 .sweep {
-  background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklch, var(--card), transparent 45%) 50%, transparent 70%);
-  background-size: 200% 100%;
+  position: relative;
+  overflow: hidden;
+}
+.sweep::after {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(100deg, transparent 20%, color-mix(in oklch, var(--card), transparent 45%) 50%, transparent 80%);
   animation: console-sweep 1.4s linear infinite;
+  content: "";
 }
 
 @media (prefers-reduced-motion: reduce) {

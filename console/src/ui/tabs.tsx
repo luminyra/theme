@@ -53,7 +53,7 @@ function TabsList({
       <TabsPrimitive.Indicator
         aria-hidden="true"
         className={cn(
-          "absolute left-(--active-tab-left) w-(--active-tab-width) transition-[left,width,top,height] duration-300 ease-out-quint",
+          "absolute left-0 w-(--active-tab-width) translate-x-(--active-tab-left) transition-transform duration-180 ease-out-quint",
           variant === "line"
             ? "bottom-[-5px] h-0.5 bg-foreground"
             : "top-(--active-tab-top) h-(--active-tab-height) rounded-md bg-background shadow-sm dark:bg-input/30 dark:ring-1 dark:ring-input"
@@ -83,7 +83,7 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("flex-1 animate-[console-rise_0.4s_var(--ease-out-quint)_both] text-sm outline-none", className)}
+      className={cn("flex-1 animate-[console-rise_180ms_var(--ease-out-quint)_both] text-sm outline-none", className)}
       {...props}
     />
   )

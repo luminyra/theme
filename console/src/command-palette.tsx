@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useProduct } from "./console";
 import { accents } from "./lib/accent";
 import { match } from "./lib/finder";
-import { type Language, languages } from "./lib/i18n";
+import { type Language, languages, pickLanguage } from "./lib/i18n";
 import { type Place, readRecent, remember } from "./lib/recent";
 import { type Theme, useTheme } from "./theme-provider";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
@@ -87,7 +87,7 @@ export function CommandPalette({ open, onOpenChange, query, onQueryChange, place
                 {(Object.keys(languages) as Language[])
                   .filter((lng) => lng !== i18n.resolvedLanguage)
                   .map((lng) => (
-                    <PaletteRow key={lng} value={`language ${lng}`} keywords={[languages[lng], t("nav.language")]} icon={Languages} title={t("finder.language", { name: languages[lng] })} runs={() => i18n.changeLanguage(lng)} />
+                    <PaletteRow key={lng} value={`language ${lng}`} keywords={[languages[lng], t("nav.language")]} icon={Languages} title={t("finder.language", { name: languages[lng] })} runs={() => pickLanguage(lng)} />
                   ))}
                 <PaletteRow value="sign out" keywords={[t("nav.signOut")]} icon={LogOut} title={t("nav.signOut")} tone="destructive" runs={onSignOut} />
               </PaletteGroup>

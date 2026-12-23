@@ -17,3 +17,24 @@ test("every color but the default is a preset of styles.css with a swatch", () =
     if (a !== defaultAccent) assert.ok(css.includes(`:root[data-accent="${a}"]`), a);
   }
 });
+
+// luminance is WCAG's, of a #rrggbb color.
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+test("in every color a button's text and a selected row's read, in both schemes", () => {
+  const css = readFileSync(new URL("../console.css", import.meta.url), "utf8");
+  for (const a of accents.filter((a) => a !== defaultAccent && a !== "custom")) {
+    const block = css.slice(css.indexOf(`:root[data-accent="${a}"]`)).split("}")[0];
+    const colors = Object.fromEntries([...block.matchAll(/--accent-(\w+): (?:light-dark\((#\w+), (#\w+)\)|(#\w+))/g)].map(([, name, light, dark, both]) => [name, [light ?? both, dark ?? both]]));
+    for (const scheme of [0, 1]) {
+      for (const [text, under] of [["on", "fill"], ["on", "hover"], ["ink", "wash"]]) {
+        const [hi, lo] = [luminance(colors[text][scheme]), luminance(colors[under][scheme])].sort((x, y) => y - x);
+        const ratio = (hi + 0.05) / (lo + 0.05);
+        assert.ok(ratio >= 4.5, `${a} ${["light", "dark"][scheme]}: ${text} on ${under} is ${ratio.toFixed(2)}`);
+      }
+    }
+  }
+});

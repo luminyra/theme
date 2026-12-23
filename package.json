@@ -16,13 +16,13 @@
   "type": "module",
   "exports": {
     ".": "./theme.css",
-    "./ticket.css": "./ticket.css",
+    "./console.css": "./console.css",
     "./tokens.css": "./tokens.css",
     "./package.json": "./package.json"
   },
   "files": [
     "theme.css",
-    "ticket.css",
+    "console.css",
     "tokens.css"
   ],
   "sideEffects": [

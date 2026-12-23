@@ -30,7 +30,7 @@ export function Segmented<T extends string>({ items, value, onChange, label, cla
               on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {on && <motion.span layoutId={pill} className="absolute inset-0 rounded-md bg-card shadow-xs ring-1 ring-border/60 dark:bg-white/10 dark:ring-0" transition={{ type: "spring", bounce: 0.15, duration: 0.35 }} aria-hidden="true" />}
+            {on && <motion.span layoutId={pill} className="absolute inset-0 rounded-md bg-card shadow-xs ring-1 ring-border/60 dark:bg-white/10 dark:ring-0" aria-hidden="true" />}
             <span className="relative">{item.label}</span>
           </Toggle>
         );

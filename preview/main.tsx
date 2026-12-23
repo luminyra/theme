@@ -180,10 +180,10 @@ function App() {
         </section>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-heading-20">票根</h2>
+          <h2 className="text-heading-20">控制台</h2>
           <div className="grid gap-6 lg:grid-cols-2">
-            <Tickets className="light" title="浅色" />
-            <Tickets className="dark" title="深色" />
+            <Console className="light" title="浅色" />
+            <Console className="dark" title="深色" />
           </div>
         </section>
       </main>
@@ -191,20 +191,21 @@ function App() {
   );
 }
 
-function Tickets({ className, title }: { className: string; title: string }) {
+function Console({ className, title }: { className: string; title: string }) {
   return (
-    <div className={`${className} grid grid-cols-[7rem_1fr] overflow-hidden rounded-lg bg-field text-on-field`}>
-      <p className="p-4 text-label-14">
-        {title}
-        <span className="block text-on-field-muted">field</span>
-      </p>
-      <div className="torn flex flex-col gap-4 bg-(--lm-sheet) p-6 pl-8 text-(--lm-sheet-ink)">
+    <div className={`${className} grid grid-cols-[7rem_1fr] overflow-hidden rounded-lg border border-(--lm-sheet-line) bg-sheet text-(--lm-sheet-ink)`}>
+      <div className="flex flex-col gap-1 border-r border-(--lm-sheet-line) bg-bar p-3 text-label-14 text-on-bar-muted">
+        <p className="px-2 pb-2 text-on-bar">{title}</p>
+        <p className="rounded-md bg-brand-wash px-2 py-1.5 text-brand-ink">选中</p>
+        <p className="px-2 py-1.5">其他</p>
+      </div>
+      <div className="flex flex-col gap-4 p-6">
         <h3 className="text-title">标题</h3>
         <div className="grid grid-cols-2 gap-3">
           {["tint-1", "tint-2", "tint-3", "tint-4", "tint-5", "tint-6", "tint-7", "tint-8"].map((tint, i) => (
-            <div key={tint} className="ticket grid h-16 grid-cols-[var(--stub)_1fr] overflow-hidden rounded-lg bg-ticket [--notch:5px] [--stub:3.5rem]">
-              <span className={`${tint} grid place-items-center border-r-2 border-dashed border-(--lm-sheet) font-semibold`}>{i + 1}</span>
-              <span className="self-center px-3 text-label-14">{tint}</span>
+            <div key={tint} className="flex items-center gap-3 rounded-lg border border-(--lm-sheet-line) bg-(--lm-sheet-raised) p-2">
+              <span className={`${tint} grid size-9 place-items-center rounded-md font-semibold`}>{i + 1}</span>
+              <span className="text-label-14">{tint}</span>
             </div>
           ))}
         </div>

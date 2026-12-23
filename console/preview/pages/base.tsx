@@ -1,7 +1,7 @@
 import { AccentPicker } from "@luminyra/console/accent-picker";
 import { MemberAvatar } from "@luminyra/console/member-avatar";
 import { PageHeader } from "@luminyra/console/page-header";
-import { Aside, Row, Section, Settings } from "@luminyra/console/section";
+import { Row, Section, Settings } from "@luminyra/console/section";
 import { Segmented } from "@luminyra/console/segmented";
 import { Badge } from "@luminyra/console/ui/badge";
 import { Button } from "@luminyra/console/ui/button";
@@ -45,7 +45,7 @@ export function Base() {
           <Row title={t("demo.accents")} description={t("demo.settingsHint")}>
             <AccentPicker />
           </Row>
-          <Row title={t("demo.avatars")} aside={<Aside title={t("demo.note")}>{t("demo.hello")}</Aside>}>
+          <Row title={t("demo.avatars")}>
             <div className="flex gap-2">
               {["Ada Example", "李示例", "Bob Sample"].map((n) => (
                 <MemberAvatar key={n} name={n} />

@@ -2,7 +2,7 @@
 
 # theme
 
-`@luminyra/theme` is the shared theme for Luminyra front ends: color scales, type styles, radius, shadows, and materials. It ships CSS files and nothing else: no component classes in the theme and no React components. The look of the consoles, `ticket.css`, is a file of its own, and their React parts are a separate package, [`@luminyra/console`](console/README.md).
+`@luminyra/theme` is the shared theme for Luminyra front ends: color scales, type styles, radius, shadows, and materials. It ships CSS files and nothing else: no component classes in the theme and no React components. The look of the consoles, `console.css`, is a file of its own, and their React parts are a separate package, [`@luminyra/console`](console/README.md).
 
 <p align="center"><img src="https://images.luminyra.dev/luminyra/github/theme/cover-v4.webp" alt="A fan of paint swatches sits beside a two-tone brush stroke." width="640"></p>
 
@@ -135,43 +135,41 @@ The edge is part of the shadow (`--lm-shadow-*`), not a border. Dark mode uses a
 
 Color transitions use `--lm-duration` (150ms), which drops to zero under `prefers-reduced-motion: reduce`.
 
-## Ticket look
+## Console look
 
-`ticket.css` is the shared look of Luminyra's consoles. It is separate, so sites that import only the theme get none of it.
+`console.css` is the shared look of Luminyra's consoles: white cards, each with a hairline around it, on a page a cool shade off white, between a white sidebar and top bar. It is separate, so sites that import only the theme get none of it.
 
 ```css
 @import "tailwindcss";
 @import "@luminyra/theme";
-@import "@luminyra/theme/ticket.css";
+@import "@luminyra/theme/console.css";
 ```
 
-A console sets its own `--lm-brand`, with `-hover`, `-wash`, `-ink`, `-ring`, and `--lm-on-brand` to match, on the same selectors as any color. The field is derived from the brand, always dark enough for white text and lighter than the dark sheet.
+The brand color, blue unless a console says otherwise, is kept for what is pressed, selected or linked. Another one is `--lm-brand` with `-hover`, `-wash`, `-ink`, `-ring`, and `--lm-on-brand` to match, set on the same selectors as any color; the neutrals stay as they are. In the dark, neutrals are close to gray and never brown, and what lies higher is lighter.
 
 | Name | Use |
 | --- | --- |
-| `bg-field`, `text-on-field`, `text-on-field-muted` | The colored area around the page, such as the sidebar |
-| `torn` | The page's sheet, torn off the field at its left |
-| `ticket` | The outline of a ticket. `--stub` is where the perforation runs from the left, `--notch` the radius of the notches. Add `overflow-hidden`, and a dashed border in the color behind for the perforation. |
-| `bg-ticket`, `border-ticket-line` | A ticket's paper and the rules on it |
-| `drawing` | A picture on paper, its edges fading into the paper |
+| `bg-bar`, `text-on-bar`, `text-on-bar-muted` | The bars around the page: the sidebar and the top bar |
+| `bg-sheet` | The page |
+| `--lm-sheet-raised`, `--lm-sheet-sunk`, `--lm-sheet-float` | A card on it, a table's head or a tile, and what floats, such as a menu |
+| `--lm-sheet-ink`, `--lm-sheet-muted` | Text, and secondary text |
+| `--lm-sheet-line`, `--lm-sheet-line-strong` | The hairline of a card or between rows, and the edge of a field, which contrasts at least 3 to 1 |
+| `bg-brand`, `bg-brand-wash`, `text-brand-ink` | What is pressed, what is selected, and a link |
+| `picture` | The product's drawing, whole on its own paper, with its corners rounded, dimmed in the dark. Keep it small on a page of data. |
 | `pill` with `pill-ok`, `pill-warn`, `pill-bad`, `pill-off`, `pill-info` | A state, as a dot and a word |
 | `tint-1` … `tint-8` | Apps and people. Give apps their tints in order of creation, so the first eight all differ. |
 | `text-title`, `text-section` | A page's title and its sections' titles |
 
 ```tsx
-<div className="bg-field text-on-field">
-  <main className="torn bg-(--lm-sheet) p-8 text-(--lm-sheet-ink)">
-    <article className="ticket grid grid-cols-[var(--stub)_1fr] overflow-hidden rounded-xl bg-ticket">
-      <div className="tint-1 grid place-items-center border-r-2 border-dashed border-(--lm-sheet)">W</div>
-      <p className="p-4">ward <span className="pill pill-ok">Active</span></p>
-    </article>
-  </main>
+<div className="bg-sheet p-6 text-(--lm-sheet-ink)">
+  <article className="flex items-center gap-3 rounded-xl border border-(--lm-sheet-line) bg-(--lm-sheet-raised) p-4">
+    <span className="tint-1 grid size-10 place-items-center rounded-lg">W</span>
+    ward <span className="pill pill-ok">Active</span>
+  </article>
 </div>
 ```
 
 The shell, tables, forms and pages drawn this way are in [`@luminyra/console`](console/README.md).
-
-The field uses relative colors, which every browser the theme supports has except Safari before 18.
 
 ## Overriding tokens
 

@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@luminyra/theme/ticket.css": file("./ticket.css"),
+      "@luminyra/theme/console.css": file("./console.css"),
       "@luminyra/theme": file("./theme.css"),
     },
   },

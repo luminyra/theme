@@ -1,10 +1,9 @@
 import { ChevronDown, Languages, LogOut, Monitor, Moon, Sun } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AccentPicker } from "./accent-picker";
-import { type Language, languages } from "./lib/i18n";
+import { type Language, languages, pickLanguage } from "./lib/i18n";
 import { MemberAvatar } from "./member-avatar";
 import { type Theme, useTheme } from "./theme-provider";
 import { Button } from "./ui/button";
@@ -19,26 +18,11 @@ export function SchemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="relative overflow-hidden rounded-full text-muted-foreground max-md:text-sidebar-foreground max-md:hover:bg-white/10 max-md:[&_svg]:text-sidebar-foreground"
+      className="relative overflow-hidden rounded-full text-muted-foreground"
       aria-label={dark ? t("nav.light") : t("nav.dark")}
-      onClick={(e) => {
-        const box = e.currentTarget.getBoundingClientRect();
-        setTheme(dark ? "light" : "dark", { x: box.left + box.width / 2, y: box.top + box.height / 2 });
-      }}
+      onClick={() => setTheme(dark ? "light" : "dark")}
     >
-      {/* Not popLayout, which injects a <style> that the CSP blocks. */}
-      <AnimatePresence initial={false} mode="wait">
-        <motion.span
-          key={dark ? "sun" : "moon"}
-          className="grid place-items-center"
-          initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
-          animate={{ rotate: 0, scale: 1, opacity: 1 }}
-          exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
-          transition={{ duration: 0.15 }}
-        >
-          {dark ? <Sun /> : <Moon />}
-        </motion.span>
-      </AnimatePresence>
+      {dark ? <Sun /> : <Moon />}
     </Button>
   );
 }
@@ -65,13 +49,13 @@ export function UserMenu({ who, children, onSignOut }: { who: Who; children?: Re
   ];
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-3 rounded-full py-0.5 pr-1 pl-0.5 text-foreground outline-ring md:hover:opacity-90 max-md:text-sidebar-foreground max-md:outline-sidebar-ring focus-visible:outline-2">
-        <MemberAvatar name={who.name} src={who.avatar} />
+      <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-0.5 pr-1 pl-0.5 text-foreground outline-ring md:hover:opacity-90 focus-visible:outline-2">
+        <MemberAvatar name={who.name} src={who.avatar} className="size-8" />
         <span className="hidden max-w-40 text-left text-sm leading-tight sm:grid">
           <span className="truncate font-medium">{who.name}</span>
           <span className="truncate text-xs font-normal text-muted-foreground">{who.line}</span>
         </span>
-        <ChevronDown className="size-4 text-muted-foreground max-md:text-sidebar-foreground" />
+        <ChevronDown className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-60 rounded-2xl p-3" side="bottom" align="end" sideOffset={14}>
         <DropdownMenuGroup>
@@ -89,7 +73,7 @@ export function UserMenu({ who, children, onSignOut }: { who: Who; children?: Re
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t("nav.language")}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={i18n.resolvedLanguage} onValueChange={(lng: Language) => i18n.changeLanguage(lng)}>
+          <DropdownMenuRadioGroup value={i18n.resolvedLanguage} onValueChange={(lng: Language) => pickLanguage(lng)}>
             {(Object.keys(languages) as Language[]).map((lng) => (
               <DropdownMenuRadioItem key={lng} value={lng} closeOnClick={false}>
                 <Languages />
@@ -103,10 +87,7 @@ export function UserMenu({ who, children, onSignOut }: { who: Who; children?: Re
           <DropdownMenuLabel>{t("nav.appearance")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={theme}
-            onValueChange={(v: Theme, d) => {
-              const e = d.event as MouseEvent | undefined;
-              setTheme(v, e && e.clientX ? { x: e.clientX, y: e.clientY } : undefined);
-            }}
+            onValueChange={(v: Theme) => setTheme(v)}
           >
             {schemes.map(([value, label, Icon]) => (
               <DropdownMenuRadioItem key={value} value={value} closeOnClick={false}>

@@ -7,35 +7,43 @@ import { Skeleton } from "./ui/skeleton";
 export function Booting() {
   const { t } = useTranslation();
   return (
-    <main className="grid min-h-svh bg-sidebar max-md:grid-rows-[4rem_1fr] md:grid-cols-[18rem_1fr]">
+    <main className="grid min-h-svh max-md:grid-rows-[3.5rem_1fr] md:grid-cols-[15rem_1fr] md:grid-rows-[3.5rem_1fr]">
       <Said>{t("common.loading")}</Said>
-      <div className="hidden flex-col gap-4 px-7 py-5 md:flex">
-        <Skeleton className="mb-4 h-7 w-24 bg-on-field/15" />
+      <div className="row-span-2 hidden flex-col gap-4 border-r bg-sidebar px-5 md:flex">
+        <div className="mb-1 flex h-14 items-center">
+          <Skeleton className="h-7 w-24" />
+        </div>
         {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="h-5 w-36 bg-on-field/15" />
+          <Skeleton key={i} className="h-4.5 w-32" />
         ))}
       </div>
-      <div className="bg-background max-md:row-start-2 md:torn">
-        <div className="mx-auto w-full max-w-[82rem] p-4 sm:p-6 lg:px-12 lg:pt-20">
-          <Skeleton className="h-64 rounded-3xl bg-ticket" />
-          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-24" />
-            ))}
-          </div>
-          <Skeleton className="mt-4 h-56" />
+      <div className="flex items-center justify-between border-b bg-sidebar px-4 sm:px-6 lg:px-8">
+        <Skeleton className="h-8 w-40 sm:w-64" />
+        <Skeleton className="size-8 rounded-full" />
+      </div>
+      <div className="mx-auto w-full max-w-[82rem] p-4 sm:p-6 lg:px-8">
+        <Skeleton className="h-9 w-40" />
+        <Skeleton className="mt-2 h-4 w-72 max-w-full" />
+        <div className="mt-6 flex flex-col gap-5">
+          {["h-52", "h-72"].map((h) => (
+            <div key={h} className={`flex flex-col gap-4 rounded-xl border bg-card p-5 ${h}`}>
+              <Skeleton className="h-5 w-32" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          ))}
         </div>
       </div>
     </main>
   );
 }
 
-// Leaving is the field alone, while the browser is on its way to ward's login
-// page; label says so to a screen reader.
+// Leaving is the page's color alone, while the browser is on its way to
+// ward's login page, which has the same; label says so to a screen reader.
 export function Leaving({ label }: { label?: string }) {
   const { t } = useTranslation();
   return (
-    <main className="min-h-svh bg-field">
+    <main className="min-h-svh bg-background">
       <Said>{label ?? t("login.leaving")}</Said>
     </main>
   );

@@ -8,9 +8,16 @@ import zodZh from "zod/v4/locales/zh-CN.js";
 import kitEn from "../locales/en.json";
 import { type Catalog, merge } from "./catalog";
 import { formatIn } from "./format";
+import { keepLanguage, openLook, pickedLanguage, type Tongue } from "./look";
 
-export const languages = { en: "English", zh: "中文" } as const;
+export const languages = { en: "English", zh: "中文" } as const satisfies Record<Tongue, string>;
 export type Language = keyof typeof languages;
+
+// pickLanguage speaks a language from now on, and keeps it.
+export function pickLanguage(language: Language) {
+  keepLanguage(language);
+  return i18n.changeLanguage(language);
+}
 
 // startI18n loads the shared strings and the console's own over them, and
 // settles once the detected language is there; the first render waits for
@@ -18,9 +25,10 @@ export type Language = keyof typeof languages;
 // as Chinese falls back to it; Chinese is a chunk of its own.
 //
 // The language follows the browser's until one is picked from the user
-// menu; the pick is kept in localStorage as <name>.lang. Dates and zod's
-// validation messages follow it too.
+// menu or on ward's login page; the pick is kept in the browser (lib/look).
+// Dates and zod's validation messages follow it too.
 export function startI18n({ name, en, zh }: { name: string; en: Catalog; zh: () => Promise<{ default: Catalog }> }) {
+  openLook(name);
   const chinese: BackendModule = {
     type: "backend",
     init() {},
@@ -51,6 +59,7 @@ export function startI18n({ name, en, zh }: { name: string; en: Catalog; zh: () 
       load: "languageOnly",
       fallbackLng: "en",
       interpolation: { escapeValue: false },
-      detection: { order: ["localStorage", "navigator"], lookupLocalStorage: `${name}.lang`, caches: ["localStorage"] },
+      lng: pickedLanguage() ?? undefined,
+      detection: { order: ["navigator"], caches: [] },
     });
 }

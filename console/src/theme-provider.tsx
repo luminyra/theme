@@ -2,21 +2,18 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useS
 import { flushSync } from "react-dom";
 
 import { type Accent, defaultAccent, readAccent } from "./lib/accent";
+import { keepScheme, openLook, pickedScheme, read, type Scheme } from "./lib/look";
 
-export type Theme = "system" | "light" | "dark";
+export type Theme = Scheme;
 
 const hex = /^#[0-9a-f]{6}$/i;
 export const defaultCustom = "#6366f1";
 
-type SetTheme = (theme: Theme, from?: { x: number; y: number }) => void;
-
-type SetAccent = (accent: Accent, from?: { x: number; y: number }) => void;
-
 interface ThemeState {
   theme: Theme;
-  setTheme: SetTheme;
+  setTheme: (theme: Theme) => void;
   accent: Accent;
-  setAccent: SetAccent;
+  setAccent: (accent: Accent) => void;
   // custom is the custom color; setCustom picks it and the custom accent,
   // at once, so that a color picker previews as it is dragged.
   custom: string;
@@ -42,16 +39,8 @@ function applyAccent(accent: Accent, custom: string) {
   root.style.setProperty("--accent-custom", custom);
 }
 
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-// What is picked is kept in the browser under the product's name.
-const schemeKey = (name: string) => `${name}.scheme`;
+// The color picked is kept in the browser under the product's name, as the
+// scheme is (lib/look).
 const accentKey = (name: string) => `${name}.theme-color`;
 const customKey = (name: string) => `${name}.accent.custom`;
 
@@ -64,18 +53,13 @@ function savedCustom(name: string): string {
   return c && hex.test(c) ? c : defaultCustom;
 }
 
-// saved is the scheme picked before, or the system's.
-function savedTheme(name: string): Theme {
-  const s = read(schemeKey(name));
-  return s === "light" || s === "dark" ? s : "system";
-}
-
 // startTheme applies the picked scheme and color. A console calls it as its
 // script starts, before anything renders, so that a dark console never paints
 // light first. (The CSP allows no inline script in index.html to do it
 // earlier.)
 export function startTheme(name: string) {
-  apply(savedTheme(name));
+  openLook(name);
+  apply(pickedScheme() ?? "system");
   applyAccent(savedAccent(name), savedCustom(name));
 }
 
@@ -83,14 +67,12 @@ function isDark(theme: Theme): boolean {
   return theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
 }
 
-// ThemeProvider follows the system's color scheme unless one is picked.
-// A change that flips light and dark is played as a view transition: the
-// new scheme grows in a circle from where it was picked, or from the top
-// right corner, where the toggle is. Browsers without view transitions,
-// and systems that ask for reduced motion, switch at once. The animation
-// runs through the Web Animations API, which the console's CSP allows.
+// ThemeProvider follows the system's color scheme unless one is picked. A
+// change of scheme or color fades from the old look to the new (console.css
+// times it). Browsers without view transitions, and systems that ask for
+// reduced motion, switch at once.
 export function ThemeProvider({ name, children }: { name: string; children: ReactNode }) {
-  const [theme, setState] = useState<Theme>(() => savedTheme(name));
+  const [theme, setState] = useState<Theme>(() => pickedScheme() ?? "system");
   const [accent, setAccentState] = useState<Accent>(() => savedAccent(name));
   const [custom, setCustomState] = useState(() => savedCustom(name));
   useEffect(() => {
@@ -98,18 +80,14 @@ export function ThemeProvider({ name, children }: { name: string; children: Reac
     localStorage.setItem(accentKey(name), accent);
     localStorage.setItem(customKey(name), custom);
   }, [name, accent, custom]);
-  // A new color grows in a circle from where it was picked, as a scheme does.
-  const setAccent = useCallback<SetAccent>((next, from) => {
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!document.startViewTransition || still || !from) {
-      setAccentState(next);
-      return;
-    }
-    reveal(from, () => {
-      flushSync(() => setAccentState(next));
-      applyAccent(next, savedCustom(name));
-    });
-  }, [name]);
+  const setAccent = useCallback(
+    (next: Accent) =>
+      fade(() => {
+        setAccentState(next);
+        applyAccent(next, savedCustom(name));
+      }),
+    [name],
+  );
   const setCustom = useCallback((color: string) => {
     if (!hex.test(color)) return;
     setCustomState(color);
@@ -117,17 +95,16 @@ export function ThemeProvider({ name, children }: { name: string; children: Reac
   }, []);
   useEffect(() => {
     apply(theme);
-    localStorage.setItem(schemeKey(name), theme);
-  }, [name, theme]);
-  const setTheme = useCallback<SetTheme>(
-    (next, from) => {
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!document.startViewTransition || still || isDark(next) === isDark(theme)) {
+  }, [theme]);
+  const setTheme = useCallback(
+    (next: Theme) => {
+      keepScheme(next);
+      if (isDark(next) === isDark(theme)) {
         setState(next);
         return;
       }
-      reveal(from ?? { x: innerWidth - 40, y: 36 }, () => {
-        flushSync(() => setState(next));
+      fade(() => {
+        setState(next);
         apply(next);
       });
     },
@@ -136,17 +113,10 @@ export function ThemeProvider({ name, children }: { name: string; children: Reac
   return <ThemeContext value={{ theme, setTheme, accent, setAccent, custom, setCustom }}>{children}</ThemeContext>;
 }
 
-// reveal plays change as a view transition: the new look grows in a
-// circle from a point.
-function reveal({ x, y }: { x: number; y: number }, change: () => void) {
-  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const transition = document.startViewTransition(change);
-  void transition.ready.then(() => {
-    document.documentElement.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-      { duration: 520, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" },
-    );
-  });
+// fade plays change as a view transition.
+function fade(change: () => void) {
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) change();
+  else document.startViewTransition(() => flushSync(change));
 }
 
 export function useTheme() {

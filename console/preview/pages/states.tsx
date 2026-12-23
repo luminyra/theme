@@ -1,8 +1,8 @@
 import { Booting } from "@luminyra/console/booting";
 import { StatusPill } from "@luminyra/console/cells";
+import { DetailHeaderSkeleton } from "@luminyra/console/detail-header";
 import { EmptyState } from "@luminyra/console/empty-state";
 import { ErrorAlert } from "@luminyra/console/error-alert";
-import { IdTicketSkeleton } from "@luminyra/console/id-ticket";
 import { PageHeader } from "@luminyra/console/page-header";
 import { Section } from "@luminyra/console/section";
 import { Button } from "@luminyra/console/ui/button";
@@ -52,5 +52,5 @@ export function Boot() {
 // Loading is a detail page before its record arrives: the name from the
 // address already heads it.
 export function Loading() {
-  return <IdTicketSkeleton name="alder" />;
+  return <DetailHeaderSkeleton name="alder" />;
 }

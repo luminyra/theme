@@ -1,6 +1,6 @@
 import { StatusPill } from "@luminyra/console/cells";
+import { DetailHeader } from "@luminyra/console/detail-header";
 import { Copyable, Facts } from "@luminyra/console/facts";
-import { IdTicket } from "@luminyra/console/id-ticket";
 import { time } from "@luminyra/console/lib/format";
 import { NotFound } from "@luminyra/console/not-found";
 import { RowMenu } from "@luminyra/console/row-menu";
@@ -20,7 +20,7 @@ export function Detail() {
   if (!i) return <NotFound />;
   return (
     <>
-      <IdTicket
+      <DetailHeader
         name={i.name}
         icon={Table2}
         status={<StatusPill tone={tones[i.state]}>{t(`demo.${i.state}`)}</StatusPill>}

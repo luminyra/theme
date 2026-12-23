@@ -63,7 +63,7 @@ export function redirectURI(location: { origin: string; pathname: string }): str
   return location.origin + location.pathname;
 }
 
-export function authorizeURL(d: Discovery, p: { clientID: string; redirectURI: string; state: string; nonce: string; challenge: string }): string {
+export function authorizeURL(d: Discovery, p: { clientID: string; redirectURI: string; state: string; nonce: string; challenge: string; look?: Record<string, string> }): string {
   const u = new URL(d.authorization_endpoint);
   u.searchParams.set("response_type", "code");
   u.searchParams.set("client_id", p.clientID);
@@ -73,6 +73,7 @@ export function authorizeURL(d: Discovery, p: { clientID: string; redirectURI: s
   u.searchParams.set("nonce", p.nonce);
   u.searchParams.set("code_challenge", p.challenge);
   u.searchParams.set("code_challenge_method", "S256");
+  for (const [k, v] of Object.entries(p.look ?? {})) u.searchParams.set(k, v);
   return u.href;
 }
 
@@ -151,11 +152,12 @@ export function checkIDToken(idToken: string, p: { issuer: string; clientID: str
 }
 
 // endSessionURL signs the browser out of ward and brings it back.
-export function endSessionURL(d: Discovery, p: { clientID: string; idToken?: string; redirectURI: string }): string | null {
+export function endSessionURL(d: Discovery, p: { clientID: string; idToken?: string; redirectURI: string; look?: Record<string, string> }): string | null {
   if (!d.end_session_endpoint) return null;
   const u = new URL(d.end_session_endpoint);
   u.searchParams.set("client_id", p.clientID);
   if (p.idToken) u.searchParams.set("id_token_hint", p.idToken);
   u.searchParams.set("post_logout_redirect_uri", p.redirectURI);
+  for (const [k, v] of Object.entries(p.look ?? {})) u.searchParams.set(k, v);
   return u.href;
 }

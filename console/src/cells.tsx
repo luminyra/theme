@@ -26,7 +26,7 @@ export function TitleCell({ mark, icon: Icon, title, sub }: { mark?: ReactNode; 
           <Icon className="size-4" />
         </span>
       ))}
-      <span className="flex min-w-0 flex-col leading-tight">
+      <span className="flex min-w-0 flex-col leading-snug">
         <span className="truncate font-medium">{title}</span>
         {sub && <span className="truncate text-xs text-muted-foreground">{sub}</span>}
       </span>

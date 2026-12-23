@@ -172,4 +172,96 @@ describe("in use", () => {
     await page.waitForFunction(() => /Ada Example/.test(document.activeElement?.textContent + (document.activeElement?.getAttribute("aria-label") ?? "")));
     await close();
   });
+
+  test("the page before the console offers the language and the scheme, by the keyboard, and keeps them", async () => {
+    const { page, close } = await open("sign-in", desktop);
+    const language = page.getByRole("button", { name: "Language: English" });
+    await language.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("menuitemradio", { name: "中文" }).waitFor();
+    assert.deepEqual(await audit(page), []);
+    await page.getByRole("menuitemradio", { name: "中文" }).press("Enter");
+    await page.waitForFunction(() => document.documentElement.lang === "zh-CN");
+    const scheme = page.getByRole("button", { name: /^外观/ });
+    await scheme.click();
+    await page.getByRole("menuitemradio", { name: "深色" }).click();
+    await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
+    await page.getByRole("menu").waitFor({ state: "hidden" });
+    assert.deepEqual(await audit(page), []);
+    await page.reload();
+    await page.locator("h1").waitFor();
+    assert.deepEqual(await page.evaluate(() => [document.documentElement.lang, document.documentElement.className]), ["zh-CN", "dark"]);
+    await close();
+  });
+
+  test("on the way back from ward the console looks as its login page did, from the first", async () => {
+    const context = await browser.newContext({ locale: "en-US", colorScheme: "light" });
+    const page = await context.newPage();
+    await page.goto(`${site.url}?code=c&state=s&ui_locales=zh-CN&ui_theme=dark#/sign-in`);
+    await page.locator("h1").waitFor();
+    assert.deepEqual(await page.evaluate(() => [document.documentElement.lang, document.documentElement.className]), ["zh-CN", "dark"]);
+    await context.close();
+  });
+
+  test("a color of one's own takes the place of the blue, and leaves the page white", async () => {
+    const { page, close } = await open("base", desktop);
+    const look = () => page.evaluate(() => ["body", "[data-slot=sidebar-inner]", "main [data-slot=button]"].map((s) => getComputedStyle(document.querySelector(s)!).backgroundColor));
+    const before = await look();
+    await page.getByRole("main").getByRole("radio", { name: "Violet" }).click();
+    await page.waitForFunction(() => document.documentElement.dataset.accent === "violet");
+    await page.waitForFunction((was) => getComputedStyle(document.querySelector("main [data-slot=button]")!).backgroundColor !== was, before[2]);
+    const after = await look();
+    assert.deepEqual(after.slice(0, 2), before.slice(0, 2));
+    assert.deepEqual(await audit(page), []);
+    await close();
+  });
+});
+
+// What moves does so by transform and opacity, and briefly.
+describe("motion", () => {
+  const play = async (reducedMotion: "reduce" | "no-preference", act: (page: Page) => Promise<void>) => {
+    const context = await browser.newContext({ locale: "en-US", viewport: { width: 1440, height: 900 }, reducedMotion });
+    const page = await context.newPage();
+    await page.goto(`${site.url}#/lists`);
+    await page.locator("table").first().waitFor();
+    await page.waitForTimeout(600);
+    await page.evaluate(() => {
+      const seen = new Map<Animation, { name: string; ms: number; moves: string[] }>();
+      Object.assign(window, { seen });
+      const look = () => {
+        for (const a of document.getAnimations()) {
+          const effect = a.effect as KeyframeEffect;
+          const { duration, iterations } = effect.getTiming();
+          if (iterations === Infinity) continue;
+          const moves = effect.getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !["offset", "computedOffset", "easing", "composite"].includes(k));
+          seen.set(a, { name: (a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? "", ms: Number(duration), moves: [...new Set(moves)] });
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await act(page);
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => [...(window as unknown as { seen: Map<unknown, { name: string; ms: number; moves: string[] }> }).seen.values()]);
+    await context.close();
+    return seen;
+  };
+  const still = /color|shadow|outline|fill|stroke|filter|blur|text-?decoration|^--|visibility|display|overlay|isolation/i;
+  const acts: Record<string, (page: Page) => Promise<void>> = {
+    "a page": (page) => page.getByRole("link", { name: "Forms and dialogs" }).first().click(),
+    "a dialog": async (page) => { await page.getByRole("button", { name: "Add item" }).click(); await page.getByRole("dialog").waitFor(); await page.waitForTimeout(250); await page.keyboard.press("Escape"); },
+    "a menu": async (page) => { await page.getByRole("button", { name: /Ada Example/ }).first().click(); await page.getByRole("menu").waitFor(); await page.waitForTimeout(250); await page.keyboard.press("Escape"); },
+    "the sidebar": (page) => page.locator("[data-slot=sidebar-trigger]").click(),
+    "a list that comes and one that is left": async (page) => { await page.getByRole("link", { name: "States" }).first().click(); await page.waitForTimeout(300); await page.getByRole("link", { name: "Lists" }).first().click(); },
+    "the scheme": (page) => page.locator("header").getByRole("button", { name: /dark/i }).click(),
+  };
+  for (const [name, act] of Object.entries(acts)) {
+    test(`${name} moves only by transform and opacity, for 200 ms at most, and not at all when asked`, async () => {
+      for (const { name, ms, moves } of await play("no-preference", act)) {
+        assert.ok(ms <= 200, `${name} takes ${ms} ms`);
+        for (const m of moves) assert.ok(["transform", "opacity", "translate", "scale", "rotate"].includes(m) || still.test(m) || /view-transition|^-ua/.test(name), `${name} moves ${m}`);
+      }
+      for (const { name, ms } of await play("reduce", act)) assert.ok(ms <= 1, `${name} takes ${ms} ms though asked not to`);
+    });
+  }
 });
