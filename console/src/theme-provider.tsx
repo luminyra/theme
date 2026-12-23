@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
-import { flushSync } from "react-dom";
 
 import { type Accent, defaultAccent, readCustom } from "./lib/accent";
+import { fade } from "./lib/fade";
 import { keepAccent, keepScheme, onLook, openLook, pickedAccent, pickedScheme, type Scheme } from "./lib/look";
 
 export type Theme = Scheme;
@@ -96,12 +96,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [theme],
   );
   return <ThemeContext value={{ theme, setTheme, ...color, setAccent, setCustom }}>{children}</ThemeContext>;
-}
-
-// fade plays change as a view transition.
-function fade(change: () => void) {
-  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) change();
-  else document.startViewTransition(() => flushSync(change));
 }
 
 export function useTheme() {
