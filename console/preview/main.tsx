@@ -14,7 +14,11 @@ import "./styles.css";
 startTheme("console");
 await startI18n({ name: "console", en, zh: () => import("./locales/zh.json") });
 renderConsole(<RouterProvider router={router} />, {
-  product: { name: "console" },
+  product: {
+    name: "console",
+    logo: "https://images.luminyra.dev/luminyra/assets/sha256/d9cc8a9294f58186cccb2f5b42473c04b56ea1a350d6fb7d9f4ecac83239def7.webp",
+    cover: "https://images.luminyra.dev/luminyra/github/theme/cover.webp",
+  },
   queryClient: createQueryClient({ onExpired: () => {} }),
 });
 // As from a console's config.json, which comes after the first render.
