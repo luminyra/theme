@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckList } from "@luminyra/console/check-list";
 import { ComboboxDropdown } from "@luminyra/console/combobox-dropdown";
 import { ConfirmDialog } from "@luminyra/console/confirm-dialog";
+import { Facts } from "@luminyra/console/facts";
 import { FormDialog } from "@luminyra/console/form-dialog";
 import { FormField } from "@luminyra/console/form-field";
 import { FormSection } from "@luminyra/console/form-section";
@@ -106,6 +107,16 @@ export function Forms() {
                 throw new Error(t("demo.error"));
               }}
             />
+            <ConfirmDialog
+              trigger={<Button variant="outline">{t("demo.confirmDetails")}</Button>}
+              tone="default"
+              title={t("demo.publish")}
+              description={t("demo.publishHint")}
+              confirmLabel={t("demo.publish")}
+              onConfirm={() => wait()}
+            >
+              <Facts items={[[t("demo.name"), "alder"], [t("demo.count"), "4"]]} />
+            </ConfirmDialog>
             <AddItem />
           </>
         }

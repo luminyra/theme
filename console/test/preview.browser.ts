@@ -137,6 +137,27 @@ describe("in use", () => {
     await close();
   });
 
+  test("what a confirmation shows starts where its title does", async () => {
+    for (const [look, indent] of [[looks[0], 64], [looks[1], 0]] as const) {
+      const { page, problems, close } = await open("forms", look);
+      await page.getByRole("button", { name: /Ask with details|带明细的确认/ }).click();
+      const dialog = page.getByRole("alertdialog");
+      // The audit waits for the dialog to finish opening, so what follows is measured at rest.
+      assert.deepEqual(await audit(page), []);
+      const left = (slot: string) => dialog.locator(slot).evaluate((e) => {
+        const text = document.createRange();
+        text.selectNodeContents(e);
+        return Math.round(text.getBoundingClientRect().left);
+      });
+      const facts = await left("dl");
+      // On a phone the title is centred over what follows it.
+      if (indent) assert.equal(await left("[data-slot=alert-dialog-title]"), facts);
+      assert.equal(facts - await dialog.locator("[data-slot=alert-dialog-header]").evaluate((e) => Math.round(e.getBoundingClientRect().left)), indent);
+      assert.deepEqual(problems, []);
+      await close();
+    }
+  });
+
   test("the command menu finds a row and opens it from the keyboard", async () => {
     const { page, close } = await open("", desktop);
     await page.keyboard.press("ControlOrMeta+k");

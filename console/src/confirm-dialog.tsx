@@ -75,7 +75,7 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title ?? t("common.areYouSure")}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        {children && <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">{children}</div>}
+        {children && <div className="flex min-h-0 flex-col gap-4 overflow-y-auto sm:pl-16">{children}</div>}
         {/* Outside the part that scrolls, so that it is always seen. */}
         <ErrorAlert error={action.error} onDone={() => setOpen(false)} />
         <AlertDialogFooter>
