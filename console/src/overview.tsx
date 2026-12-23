@@ -42,7 +42,7 @@ export function Todos({ title, count, done, loading, error, action, children }: 
     <Section flush title={title} action={action}>
       <ErrorAlert error={error} className="m-4 w-auto sm:m-5" />
       {(!error || count > 0) && (
-        <List loading={loading} empty={count === 0 && <><CircleCheck className="text-success" aria-hidden="true" />{done}</>}>
+        <List className="@container/todos" loading={loading} empty={count === 0 && <><CircleCheck className="text-success" aria-hidden="true" />{done}</>}>
           {children}
         </List>
       )}
@@ -54,15 +54,15 @@ export function Todos({ title, count, done, loading, error, action, children }: 
 // children, and in action the link to where it is put right.
 export function Todo({ icon, title, tone = "warn", action, children }: { icon?: ReactNode; title: ReactNode; tone?: "warn" | "bad"; action?: ReactNode; children: ReactNode }) {
   return (
-    <ListItem className="min-h-15 gap-y-1 max-sm:flex-wrap">
+    <ListItem className="min-h-15 gap-y-1 @max-md/todos:flex-wrap">
       <span aria-hidden="true" className={cn("grid size-8 shrink-0 place-items-center rounded-lg [&_svg]:size-4", tone === "bad" ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning")}>
         {icon ?? <TriangleAlert />}
       </span>
-      <div className="min-w-0 flex-1 leading-snug max-sm:basis-3/4">
+      <div className="min-w-0 flex-1 leading-snug @max-md/todos:basis-3/4">
         <p className="truncate font-medium">{title}</p>
         <p className="text-xs text-pretty text-muted-foreground">{children}</p>
       </div>
-      {action && <div className="flex shrink-0 max-sm:w-full max-sm:pl-11">{action}</div>}
+      {action && <div className="flex shrink-0 @max-md/todos:w-full @max-md/todos:pl-11">{action}</div>}
     </ListItem>
   );
 }

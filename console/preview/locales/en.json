@@ -9,7 +9,8 @@
       "forms": "Forms and dialogs",
       "states": "States",
       "base": "Basic controls",
-      "signIn": "Sign-in page"
+      "signIn": "Sign-in page",
+      "charts": "Charts and flows"
     }
   },
   "demo": {
@@ -72,5 +73,33 @@
     "off": "Turned off",
     "kept": "Only to read",
     "keptHint": "It can be copied, but not changed."
+  },
+  "charts": {
+    "hint": "Figures, trends, shares, rankings and what leads where, over made-up data.",
+    "flowTitle": "What leads where",
+    "flow": "Shops, routes and warehouses",
+    "search": "Search the flow",
+    "problems": "Problems",
+    "shops": "Shops",
+    "routes": "Routes",
+    "houses": "Warehouses",
+    "closed": "Closed",
+    "held": "Runs late",
+    "orders": "Orders",
+    "days": "Orders per day",
+    "share": "By warehouse",
+    "rank": "Busiest routes",
+    "standing": "How they stand",
+    "open": "Open",
+    "legend": "Width is orders, color is the warehouse",
+    "broken": "Closed",
+    "from": "From",
+    "to": "To",
+    "emptyFlow": "Add a route from a shop to a warehouse, and it is drawn here.",
+    "icons": "Icons",
+    "late": "Late",
+    "cost": "Cost",
+    "kinds": "Kinds of things",
+    "emptyTitle": "A flow with nothing in it"
   }
 }

@@ -12,7 +12,7 @@ import { type Browser, chromium, type Page } from "playwright";
 import { serve } from "./serve.ts";
 
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const pages = ["", "lists", "lists/alder", "forms", "states", "loading", "base", "sign-in", "booting", "nowhere"];
+const pages = ["", "lists", "lists/alder", "forms", "charts", "states", "loading", "base", "sign-in", "booting", "nowhere"];
 const looks = [
   { lang: "en", colorScheme: "light", viewport: { width: 1440, height: 900 } },
   { lang: "zh", colorScheme: "dark", viewport: { width: 390, height: 844 } },
@@ -157,6 +157,66 @@ describe("in use", () => {
       assert.deepEqual(problems, []);
       await close();
     }
+  });
+
+  test("the flow is walked by the arrows, lights a whole way, and opens and closes a node", async () => {
+    const { page, problems, close } = await open("charts", desktop);
+    const flow = page.getByRole("group", { name: "Shops, routes and warehouses" });
+    const node = (name: RegExp) => flow.getByRole("button", { name });
+    // One stop in the page's order; the arrows do the rest.
+    assert.equal(await flow.locator("button[tabindex='0']").count(), 1);
+    await node(/^north\.example/).focus();
+    await page.keyboard.press("ArrowRight");
+    assert.match(await page.evaluate(() => document.activeElement!.textContent!), /^\/orders/);
+    await page.keyboard.press("ArrowRight");
+    assert.match(await page.evaluate(() => document.activeElement!.textContent!), /^oak/);
+    // What does not lead to it is dimmed, and what does is not.
+    await page.waitForFunction(() => {
+      const dim = [...document.querySelectorAll("[role=group] button[data-tone]")].filter((e) => getComputedStyle(e).opacity === "0.3").map((e) => e.textContent!);
+      return dim.length === 6 && !dim.some((x) => /^(oak|north|\/orders\D*[0-9])/.test(x) && !x.startsWith("/orders/south"));
+    });
+    await page.keyboard.press("Enter");
+    const detail = page.getByRole("dialog", { name: "oak" });
+    await detail.waitFor();
+    assert.deepEqual(await audit(page), []);
+    await page.keyboard.press("Escape");
+    await detail.waitFor({ state: "hidden" });
+    await page.waitForFunction(() => document.activeElement?.textContent?.startsWith("oak"));
+    assert.deepEqual(problems, []);
+    await close();
+  });
+
+  test("a search and a filter leave the ways of what they find, and say when nothing is", async () => {
+    const { page, close } = await open("charts", desktop);
+    const flow = page.getByRole("group", { name: "Shops, routes and warehouses" });
+    const search = page.getByRole("textbox", { name: "Search the flow" });
+    await search.fill("returns");
+    await flow.getByRole("button", { name: /^\/orders/ }).waitFor({ state: "detached" });
+    assert.equal(await flow.getByRole("button", { name: /^\/returns/ }).count(), 1);
+    await search.fill("no such thing");
+    await page.getByRole("button", { name: "Clear search and filters" }).click();
+    await page.getByRole("button", { name: /^Problems/ }).click();
+    assert.equal(await flow.getByRole("button", { name: /^elm/ }).count(), 1);
+    assert.equal(await flow.getByRole("button", { name: /^oak/ }).count(), 0);
+    await page.getByRole("radio", { name: "Table" }).or(page.getByRole("button", { name: "Table" })).click();
+    await page.getByRole("cell", { name: "/returns" }).waitFor();
+    await close();
+  });
+
+  test("a phone has the flow as rows", async () => {
+    const { page, close } = await open("charts", phone);
+    await page.getByRole("cell", { name: "/orders" }).first().waitFor();
+    assert.equal(await page.getByRole("group", { name: /Shops|门店/ }).count(), 0);
+    await close();
+  });
+
+  test("the charts hold in every theme color", async () => {
+    const { page, close } = await open("charts", desktop);
+    for (const accent of ["butter", "violet", "green", "rose"]) {
+      await page.evaluate((a) => (document.documentElement.dataset.accent = a), accent);
+      assert.deepEqual(await audit(page), [], accent);
+    }
+    await close();
   });
 
   test("the command menu finds a row and opens it from the keyboard", async () => {

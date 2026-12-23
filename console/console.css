@@ -69,6 +69,23 @@
     --button-hover: light-dark(var(--lm-sheet), oklch(0.292 0.007 265));
     --button-shade: light-dark(rgb(16 24 40 / 0.04), rgb(0 0 0 / 0.2));
     --console-lift: light-dark(rgb(16 24 40 / 0.12), rgb(0 0 0 / 0.45));
+
+    /* Charts. A single series is the brand's ink, which reads on a card in
+       every theme color. Several take these slots in this order, which passed
+       the palette checks in both schemes against a card (neighbors: CVD ΔE at
+       least 8.1, normal vision 16.4, every slot 3:1); past six, the rest are
+       "other", gray. Red and amber are states, never a series. */
+    --chart-solo: var(--lm-brand-ink);
+    --chart-1: light-dark(#008a7e, #22a596);
+    --chart-2: light-dark(#c27c12, #cf8f2e);
+    --chart-3: light-dark(#3d73c9, #5b8fe0);
+    --chart-4: light-dark(#a8558f, #c375ab);
+    --chart-5: light-dark(#5e8f22, #7fae3e);
+    --chart-6: light-dark(#7a62c4, #9583e0);
+    --chart-other: light-dark(#838da5, #7c8bb0);
+    --chart-quiet: light-dark(#8391b4, #566a9b);
+    --chart-grid: var(--lm-sheet-line);
+    --flow-band: var(--chart-solo);
   }
 }
 
@@ -169,6 +186,16 @@
 }
 
 @theme inline {
+  --color-chart-solo: var(--chart-solo);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-other: var(--chart-other);
+  --color-chart-quiet: var(--chart-quiet);
+  --color-chart-grid: var(--chart-grid);
   --color-sidebar-muted: var(--sidebar-muted);
   --shadow-button: 0 1px 1px 0 var(--button-shade);
   --shadow-soft: 0 1px 2px 0 var(--console-shade);

@@ -3,6 +3,7 @@ import { createHashHistory, createRootRoute, createRoute, createRouter, Outlet }
 
 import { Layout } from "./layout";
 import { Base } from "./pages/base";
+import { Charts } from "./pages/charts";
 import { Detail } from "./pages/detail";
 import { Forms } from "./pages/forms";
 import { Lists } from "./pages/lists";
@@ -22,6 +23,7 @@ const routeTree = root.addChildren([
     createRoute({ getParentRoute, path: "/lists", component: Lists }),
     createRoute({ getParentRoute, path: "/lists/$name", component: Detail }),
     createRoute({ getParentRoute, path: "/forms", component: Forms }),
+    createRoute({ getParentRoute, path: "/charts", component: Charts }),
     createRoute({ getParentRoute, path: "/states", component: States }),
     createRoute({ getParentRoute, path: "/loading", component: Loading }),
     createRoute({ getParentRoute, path: "/base", component: Base }),

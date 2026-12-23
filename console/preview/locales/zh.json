@@ -9,7 +9,8 @@
       "forms": "表单和对话框",
       "states": "状态",
       "base": "基础控件",
-      "signIn": "登录页"
+      "signIn": "登录页",
+      "charts": "图表和流转图"
     }
   },
   "demo": {
@@ -72,5 +73,33 @@
     "off": "已停用",
     "kept": "只读",
     "keptHint": "可以复制，不能修改。"
+  },
+  "charts": {
+    "hint": "数字、走势、构成、排行和流转，用的都是演示数据。",
+    "flowTitle": "流向",
+    "flow": "门店、路线和仓库",
+    "search": "搜索流转图",
+    "problems": "有问题",
+    "shops": "门店",
+    "routes": "路线",
+    "houses": "仓库",
+    "closed": "已关闭",
+    "held": "有延误",
+    "orders": "订单",
+    "days": "每日订单",
+    "share": "按仓库",
+    "rank": "最忙的路线",
+    "standing": "状态分布",
+    "open": "营业中",
+    "legend": "粗细代表订单数，颜色代表仓库",
+    "broken": "已关闭",
+    "from": "从",
+    "to": "到",
+    "emptyFlow": "添加一条从门店到仓库的路线，它就会画在这里。",
+    "icons": "图标",
+    "late": "延误",
+    "cost": "费用",
+    "kinds": "事物类型",
+    "emptyTitle": "还没有内容的流转图"
   }
 }

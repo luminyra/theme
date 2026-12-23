@@ -4,17 +4,18 @@ import { type CommandMenuProps, Shell } from "@luminyra/console/shell";
 import { Sidebar } from "@luminyra/console/sidebar";
 import { UserMenu } from "@luminyra/console/user-menu";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, LogIn, type LucideIcon, MessageSquareWarning, SquarePen, Table2, ToggleRight } from "lucide-react";
+import { ChartSpline, LayoutDashboard, LogIn, type LucideIcon, MessageSquareWarning, SquarePen, Table2, ToggleRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { items } from "./data";
 
-type Page = "overview" | "lists" | "forms" | "states" | "base" | "signIn";
+type Page = "overview" | "lists" | "forms" | "charts" | "states" | "base" | "signIn";
 
 const pages: { to: string; label: Page; icon: LucideIcon }[] = [
   { to: "/lists", label: "lists", icon: Table2 },
   { to: "/forms", label: "forms", icon: SquarePen },
+  { to: "/charts", label: "charts", icon: ChartSpline },
   { to: "/states", label: "states", icon: MessageSquareWarning },
   { to: "/base", label: "base", icon: ToggleRight },
   { to: "/sign-in", label: "signIn", icon: LogIn },

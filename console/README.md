@@ -18,6 +18,7 @@ It ships TypeScript source, which the console's Vite compiles. What it needs, fr
 | Starting up | `console` (`renderConsole`), `theme-provider`, `lib/i18n`, `lib/look`, `vite` (the first paint waits for the picked scheme), `lib/query` (sessions that end, errors as toasts, lists read again after a change), `styles.css` |
 | Around the page | `shell`, `sidebar`, `user-menu`, `command-palette`, `crumbs`, `page-header`, `not-found` |
 | The overview | `overview`: `Counts`, `Todos`, `Picture` and their columns |
+| Charts and flows | `charts/metric`, `charts/sparkline`, `charts/time-chart`, `charts/donut`, `charts/bar-list`, `charts/state-bar`, `flow-graph`, `flow-empty`, `entity-icon`, `lib/chart-colors`: see [Charts and flows](#charts-and-flows) |
 | Lists | `data-table/*`, `cells`, `row-menu`, `tags`, `when` |
 | Detail pages | `detail-header`, `section`, `facts` |
 | Forms and dialogs | `form-dialog`, `form-section`, `form-field`, `confirm-dialog`, `secret-dialog`, `select-dropdown`, `combobox-dropdown`, `check-list`, `tag-input`, `date-picker`, `segmented`, `accent-picker` |
@@ -41,6 +42,48 @@ The domain is the console's own host or one above it, and the same in every cons
 
 The first of these decides: what was just picked on the page, the cookies, what the console kept by itself, and what the browser asks for. The first console opened after the setting is made shares what it had kept. The others then follow it. A domain that is not above the console, an IP address and `localhost` share nothing, nor does one that browsers keep for registering names, such as `co.uk`. The sidebar and what was opened lately stay each console's own. A theme color that is blue, the default, is not shared from what a console had kept, as consoles used to write it down for everyone.
 
+## Charts and flows
+
+`pnpm dev` and `#/charts` show them all. Draw one only where it answers a question of the page faster than its number or its table does.
+
+| To say | Use |
+| --- | --- |
+| A headline number, how it went and how it compares | `Metric` in `Figures`. `change` compares with the range before it, as long as this one, and `good` says which way is better, or `"none"`. |
+| A trend by the day | `TimeChart`, `kind="bar"` for counts and `"line"` for durations |
+| The parts of one total, up to six | `Donut` |
+| Who or what has the most | `BarList`. Give `onOpen`, which leads to the list filtered to that one. |
+| How many are in each state | `StateBar` |
+| What leads where | `FlowGraph` |
+| A flow with nothing in it | `FlowEmpty`, with the next step as `action` |
+
+A `FlowGraph` is columns, nodes and links, and it lays them out itself:
+
+```tsx
+<FlowGraph
+  label={t("flow.label")}
+  columns={[{ title: t("hosts") }, { title: t("routes"), share: 1.25 }]}
+  nodes={[
+    { id: "host:a", column: 0, label: "a.example.com", sub: "2 routes", icon: <EntityIcon kind="host" /> },
+    { id: "route:x", column: 1, label: "/v1/*", icon: <EntityIcon kind="route" />, tone: "bad", state: t("noCluster") },
+  ]}
+  links={[{ from: "host:a", to: "route:x", value: 1, color: color(0) }]}
+  detail={(node) => <Detail id={node.id} />}
+  table={(kept) => <RouteTable routes={routes.filter((r) => kept.has(`route:${r.name}`))} />}
+/>
+```
+
+- A band's width is its `value`. Its `color` tells what it leads to apart, so take it by the thing and not by its rank, and name the thing on its node. Say in `legend` what width and color stand for.
+- `tone` is for what needs a look. A node whose tone is not `ok` needs its `state` in words.
+- `dashed` is a way taken only on a condition, such as a backup.
+- `table` is required: it stands in below 600 pixels, and `kept` holds the nodes that a search left.
+- Nodes are drawn in the order they are given. In a column of more than 14, those with the same `group` fold into one.
+- Without a `search` it still has a search box; `toolbar={false}` takes the bar away, for a flow of a few nodes. `matches` reads what words cannot find, such as a pasted address.
+- Pages keep their data out of this package, and never fill a gap with made-up numbers: no data is an empty state.
+
+`color(slot)` is the palette: six slots that hold on white and on the dark card, are told apart with a color vision deficiency and stay the same in every theme color; past six, `-1` is the gray of the rest. The marks of vendors stay in the console that has them, passed to `EntityIcon` as `mark`.
+
+Only `TimeChart` and `Donut` draw with Recharts, an optional peer. Load what uses them with `lazy`, so that the page does not wait for it. The others are plain SVG and HTML.
+
 ## A new console
 
 Start from [till's](https://github.com/luminyra/till/tree/main/web): it signs in at ward, calls a server of its own and has no switcher in its sidebar.
@@ -55,7 +98,7 @@ Start from [till's](https://github.com/luminyra/till/tree/main/web): it signs in
 8. **Register it at ward** as a public client with the console's address as its redirect URI, and put `issuer`, `client_id` and `server`, and a [`look_domain`](#one-look-in-all-of-a-deployments-consoles) if there is one, in `public/config.json`, which is not in git.
 9. **Check it**: `pnpm lint`, `pnpm test` and `pnpm build`; then every page in both languages and schemes at 1440, 1024 and 390 pixels, under the CSP of `deploy/nginx.conf.template`, with an API that fails, that is slow and that has nothing.
 
-The colors come with the package: blue, unless the user picks another. A chart's own colors go in the console's `styles.css`, as weir's do.
+The colors come with the package: blue, unless the user picks another. The [charts'](#charts-and-flows) come with it too.
 
 ## Motion
 

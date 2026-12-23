@@ -45,3 +45,10 @@ export function when(v, now = new Date()) {
     ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
   });
 }
+
+// shortDay writes a UTC day, 2026-12-03, as "Dec 3", or with its weekday.
+export function shortDay(day, full = false) {
+  const d = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return day;
+  return d.toLocaleDateString(locale, { ...(full && { weekday: "short" }), month: "short", day: "numeric", timeZone: "UTC" });
+}

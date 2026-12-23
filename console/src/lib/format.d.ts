@@ -14,3 +14,6 @@ export function relative(v: string | null | undefined, now?: number): string;
 // when writes a moment briefly: the time today, else the date and time,
 // with the year only when it differs.
 export function when(v: string | null | undefined, now?: Date): string;
+
+// shortDay writes a UTC day, 2026-12-03, as "Dec 3", or with its weekday.
+export function shortDay(day: string, full?: boolean): string;

@@ -14,6 +14,16 @@
     },
     "use": "Use the {{name}} theme color"
   },
+  "charts": {
+    "up": "up {{value}}",
+    "down": "down {{value}}",
+    "same": "no change",
+    "before": "vs the {{count}} days before",
+    "noBefore": "nothing to compare with yet",
+    "other": "Other",
+    "nothing": "Nothing in this range.",
+    "total": "Total"
+  },
   "common": {
     "actions": "Actions",
     "actionsFor": "Actions for {{name}}",
@@ -63,6 +73,25 @@
     "recent": "Recent",
     "scheme": "Use the {{name}} scheme",
     "title": "Search"
+  },
+  "flow": {
+    "view": "View",
+    "graph": "Flow",
+    "table": "Table",
+    "foldAll": "Fold all",
+    "openAll": "Open all",
+    "fold": "Fold {{name}}",
+    "holds_one": "stands for {{count}}, press to open",
+    "holds_other": "stands for {{count}}, press to open",
+    "from": "from {{names}}",
+    "to": "to {{names}}",
+    "keys": "Arrow keys move along the flow, Enter opens a node.",
+    "none": "Nothing matches.",
+    "clear": "Clear search and filters",
+    "found_one": "{{count}} node left",
+    "found_other": "{{count}} nodes left",
+    "carries_one": "{{count}}",
+    "carries_other": "{{count}}"
   },
   "forms": {
     "required": "Required."
