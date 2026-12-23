@@ -65,7 +65,7 @@ const gap = 10;
 // A group folds when its column would run longer than this.
 const long = 14;
 // Narrower than this there is no room for bands, and the table stands in.
-const narrow = 600;
+const narrow = (columns: number) => Math.min(600, columns * 150 + (columns - 1) * 36);
 
 // together is the state of several things in one place: what is wrong with any,
 // and off when all are.
@@ -195,7 +195,10 @@ export function FlowGraph({
 
   // The columns share the width; below what they need, the graph scrolls.
   const n = columns.length;
-  const between = Math.round(Math.min(110, Math.max(36, width * 0.075)));
+  // Between them there is room for the longest mark, whose letters are about
+  // as wide as these, unless the nodes would have too little.
+  const room = Math.max(0, ...links.map((b) => (b.mark ? 20 + [...b.mark].reduce((w, c) => w + (c > "\u2e80" ? 12 : c === " " ? 4 : 7), 0) : 0)));
+  const between = Math.round(Math.min(110, Math.max(36, width * 0.075, Math.min(room, (width - n * 118) / Math.max(1, n - 1)))));
   const inner = Math.max(width, n * 136 + (n - 1) * 36);
   const shares = columns.reduce((s, c) => s + (c.share ?? 1), 0);
   const xs: { x: number; w: number }[] = [];
@@ -272,7 +275,7 @@ export function FlowGraph({
   }, [shown, pinned]);
 
   const pin = shown.nodes.find((x) => x.id === pinned);
-  const asTable = view === "table" || (width > 0 && width < narrow);
+  const asTable = view === "table" || (width > 0 && width < narrow(n));
   const found = active || q ? kept.size : null;
   const clear = () => {
     setQuery("");
@@ -375,15 +378,18 @@ export function FlowGraph({
                       const d = `M${x0},${b.y0}C${mid},${b.y0} ${mid},${b.y1} ${x1},${b.y1}`;
                       const tone = b.link.tone ?? "ok";
                       const color = tone === "bad" ? "var(--destructive)" : tone === "warn" ? "var(--warning)" : tone === "off" ? "var(--chart-other)" : (b.link.color ?? "var(--flow-band)");
+                      const dashed = b.link.dashed || tone === "bad" || tone === "off";
                       return (
                         <g key={`${b.link.from}>${b.link.to}`}>
+                          {/* A wide way that is dashed keeps its width as a wash under a thin line. */}
+                          {dashed && b.width > 4 && <path d={d} stroke={color} strokeWidth={b.width} className="transition-opacity duration-150" opacity={lit ? (litBand(b.link) ? 0.3 : 0.04) : 0.14} />}
                           <path
                             d={d}
                             stroke={color}
-                            strokeWidth={b.width}
-                            strokeDasharray={b.link.dashed || tone === "bad" || tone === "off" ? "6 4" : undefined}
+                            strokeWidth={dashed ? Math.min(2, b.width) : b.width}
+                            strokeDasharray={dashed ? "6 4" : undefined}
                             className="transition-opacity duration-150"
-                            opacity={lit ? (litBand(b.link) ? 0.85 : 0.08) : b.width > 8 ? 0.35 : 0.55}
+                            opacity={lit ? (litBand(b.link) ? 0.85 : 0.08) : dashed ? 0.7 : b.width > 8 ? 0.35 : 0.55}
                           />
                           {b.link.mark && (
                             <text x={x1 - 8} y={b.y1} dy="0.35em" textAnchor="end" className="fill-foreground stroke-card stroke-[5px] text-xs font-medium [paint-order:stroke] [stroke-linejoin:round]" opacity={lit && !litBand(b.link) ? 0.15 : 1}>
