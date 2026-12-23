@@ -14,7 +14,7 @@ export interface Product {
   // name is the product's, such as "ward": in the sidebar, in the tab's
   // title and in front of what the console keeps in localStorage.
   name: string;
-  // logo and cover are the product's own art in public/, beside index.html.
+  // logo and cover can be remote URLs or paths relative to index.html.
   logo?: string;
   cover?: string;
   // errorAction is something to do about an error, shown under it: reading
