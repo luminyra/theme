@@ -75,7 +75,8 @@ A `FlowGraph` is columns, nodes and links, and it lays them out itself:
 - A band's width is its `value`. Its `color` tells what it leads to apart, so take it by the thing and not by its rank, and name the thing on its node. Say in `legend` what width and color stand for.
 - `tone` is for what needs a look. A node whose tone is not `ok` needs its `state` in words.
 - `dashed` is a way taken only on a condition, such as a backup.
-- `table` is required: it stands in where the page is too narrow for bands (below 600 pixels for four columns, 522 for three, 336 for two), and `kept` holds the nodes that a search left.
+- A column is as wide as its names need, and a `share` tells how what is left over is divided. Names without the room take two lines, broken after a dot, a slash or a hyphen; icons and what is said below the names give way first.
+- `table` is required: it stands in where the names do not fit on two lines either, and always below 600 pixels for four columns, 522 for three and 336 for two. `kept` holds the nodes that a search left.
 - Nodes are drawn in the order they are given. In a column of more than 14, those with the same `group` fold into one.
 - Without a `search` it still has a search box; `toolbar={false}` takes the bar away, for a flow of a few nodes. `matches` reads what words cannot find, such as a pasted address.
 - Pages keep their data out of this package, and never fill a gap with made-up numbers: no data is an empty state.

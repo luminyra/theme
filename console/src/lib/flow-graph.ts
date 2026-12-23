@@ -216,3 +216,48 @@ export function layout<N extends GraphNode, L extends GraphLink>(nodes: N[], lin
   stack("to", "from", (b, y) => (b.y1 = y));
   return { at, bands: drawn, height };
 }
+
+// pieces cuts a name where a line may end: after a space or a mark such as the
+// dots of a host, and between letters that are words by themselves, though not
+// so that a line would start with a closing mark or end with an opening one.
+export const pieces = (name: string) =>
+  name.split(/(?<=[\s\-./:@_])|(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])(?![，。、；：！？」』）》])|(?<![「『（《])(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/u).filter(Boolean);
+
+// inTwo is how wide a name is on two lines, cut where that is narrowest. A
+// name that cannot be cut is as wide as it is.
+export function inTwo(name: string, wide: (text: string) => number): number {
+  const parts = pieces(name);
+  let least = wide(name);
+  for (let i = 1; i < parts.length; i++) least = Math.min(least, Math.max(wide(parts.slice(0, i).join("").trimEnd()), wide(parts.slice(i).join(""))));
+  return least;
+}
+
+// share gives columns their widths out of what there is. wants are widths each
+// would have, from what it cannot do without to what it would like, each as
+// large as the one before; they are met in turn, and the first that cannot be
+// met for all is met for the smallest, with the others alike. What is left
+// after the last goes by how large each is meant to be beside the others.
+export function share(room: number, wants: number[][], sizes: number[]): number[] {
+  const sum = (ws: number[]) => ws.reduce((a, b) => a + b, 0);
+  // most is the largest of what may be asked for that keeps within the room.
+  const most = (at: (x: number) => number[], top: number) => {
+    let low = 0;
+    let high = top;
+    for (let i = 0; i < 40; i++) {
+      const x = (low + high) / 2;
+      if (sum(at(x)) > room) high = x;
+      else low = x;
+    }
+    return at(low);
+  };
+  let have = sizes.map(() => 0);
+  for (const want of wants) {
+    const next = want.map((w, i) => Math.max(w, have[i]));
+    if (sum(next) > room) {
+      const was = have;
+      return most((x) => next.map((w, i) => Math.max(was[i], Math.min(w, x))), Math.max(...next));
+    }
+    have = next;
+  }
+  return most((x) => sizes.map((s, i) => Math.max(have[i], s * x)), room / Math.min(...sizes));
+}

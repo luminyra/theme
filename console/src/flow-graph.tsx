@@ -1,10 +1,10 @@
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown, CircleSlash, Search, SearchX, TriangleAlert, X } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type CSSProperties, Fragment, type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 
 import { EmptyState } from "./empty-state";
-import { type Band, chain, fold, type GraphLink, type GraphNode, layout, scaleOf } from "./lib/flow-graph";
+import { type Band, chain, fold, type GraphLink, type GraphNode, inTwo, layout, pieces, scaleOf, share } from "./lib/flow-graph";
 import { Segmented } from "./segmented";
 import { Button } from "./ui/button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./ui/input-group";
@@ -60,12 +60,24 @@ export interface FlowFilter {
 }
 
 const nodeHeight = 46;
+// A second line of a name makes its node taller by one.
+const lineHeight = 16;
 const headingHeight = 26;
 const gap = 10;
 // A group folds when its column would run longer than this.
 const long = 14;
 // Narrower than this there is no room for bands, and the table stands in.
+// So it does where the names would not fit on two lines each.
 const narrow = (columns: number) => Math.min(600, columns * 150 + (columns - 1) * 36);
+const leastBetween = 36;
+// A name longer than this may be cut rather than have all others give way.
+const longest = 200;
+// The size of all text in the drawing, names and what is small alike.
+const textSize = 13;
+// What stands in a node beside its name, with the space before it.
+const edges = 18;
+const iconRoom = 36;
+const stateRoom = 24;
 
 // together is the state of several things in one place: what is wrong with any,
 // and off when all are.
@@ -84,6 +96,33 @@ function useWidth(): [(el: HTMLElement | null) => void, number] {
   return [ref, width];
 }
 
+// useTextWidth measures text as the page's font draws it, again once the font
+// has arrived.
+function useTextWidth(): (text: string, weight: number) => number {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let on = true;
+    void document.fonts.ready.then(() => on && setReady(true));
+    return () => void (on = false);
+  }, []);
+  return useMemo(() => {
+    const pen = document.createElement("canvas").getContext("2d");
+    const family = getComputedStyle(document.body).fontFamily;
+    const known = new Map<string, number>();
+    return (text, weight) => {
+      const key = `${weight} ${text}`;
+      let w = known.get(key);
+      if (w === undefined) {
+        if (pen) pen.font = `${weight} ${textSize}px ${family}`;
+        // A little over, for what the page rounds up.
+        known.set(key, (w = Math.ceil(pen?.measureText(text).width ?? text.length * textSize * 0.6) + 1));
+      }
+      return w;
+    };
+    // ready is what makes it measure again.
+  }, [ready]);
+}
+
 // FlowGraph draws what leads where: columns of nodes from left to right and
 // bands between them, as wide as what goes that way. Pointing at a node or a
 // band, or moving to it by the keyboard, lights its whole way and dims the
@@ -91,6 +130,9 @@ function useWidth(): [(el: HTMLElement | null) => void, number] {
 // or a filter leaves the ways of what it finds. Long groups are folded into a
 // node each. table is the same as rows, for a narrow page and for who prefers
 // it, and is given the nodes a search left.
+//
+// A column is as wide as its names need. Where there is not the room, they take
+// two lines, and where that is not enough either, the table stands in.
 //
 // The nodes of a column are drawn in the order given.
 export function FlowGraph({
@@ -191,18 +233,60 @@ export function FlowGraph({
 
   const scale = useMemo(() => scaleOf(links), [links]);
   const heading = (id: string) => id.startsWith("heading:");
-  const l = useMemo(() => layout(shown.nodes, shown.links, { heightOf: (id) => (heading(id) ? headingHeight : nodeHeight), gap, scale, least: 2 }), [shown, scale]);
+  // beside is what stands next to a node's name, but for its icon. Values that
+  // are not text are as wide as they were when last drawn.
+  const wide = useTextWidth();
+  const [drawn, setDrawn] = useState<Record<string, number>>({});
+  const beside = (x: FlowNode) => {
+    const members = shown.members.get(x.id)?.length;
+    const text = typeof x.value === "string" || typeof x.value === "number";
+    const value = members ? 28 + wide(String(members), 500) : !x.value ? 0 : text ? wide(String(x.value), 400) : (drawn[x.id] ?? 20);
+    return edges + (x.tone && x.tone !== "ok" ? stateRoom : 0) + (value ? value + 8 : 0);
+  };
+  useLayoutEffect(() => {
+    const now: Record<string, number> = {};
+    for (const x of shown.nodes) {
+      const el = els.current.get(x.id)?.querySelector<HTMLElement>("[data-value]");
+      if (el && typeof x.value === "object") now[x.id] = Math.ceil(el.getBoundingClientRect().width);
+    }
+    if (Object.entries(now).some(([id, w]) => drawn[id] !== w)) setDrawn((was) => ({ ...was, ...now }));
+  });
+  const nameWidth = (x: FlowNode) => wide(x.label, 500);
 
-  // The columns share the width; below what they need, the graph scrolls.
   const n = columns.length;
-  // Between them there is room for the longest mark, whose letters are about
-  // as wide as these, unless the nodes would have too little.
-  const room = Math.max(0, ...links.map((b) => (b.mark ? 20 + [...b.mark].reduce((w, c) => w + (c > "\u2e80" ? 12 : c === " " ? 4 : 7), 0) : 0)));
-  const between = Math.round(Math.min(110, Math.max(36, width * 0.075, Math.min(room, (width - n * 118) / Math.max(1, n - 1)))));
-  const inner = Math.max(width, n * 136 + (n - 1) * 36);
-  const shares = columns.reduce((s, c) => s + (c.share ?? 1), 0);
-  const xs: { x: number; w: number }[] = [];
-  for (const c of columns) xs.push({ x: xs.length ? xs.at(-1)!.x + xs.at(-1)!.w + between : 0, w: ((inner - (n - 1) * between) * (c.share ?? 1)) / shares });
+  // needs are what each column wants of the width: its names on two lines, on
+  // one, with the icons, and with what is said below them.
+  const needs = columns.map((c, i) => {
+    const own = shown.nodes.filter((x) => x.column === i && !heading(x.id));
+    const most = (of: (x: FlowNode) => number, least = 0) => Math.max(least, ...own.map((x) => Math.min(longest + beside(x), of(x))));
+    const icon = own.some((x) => x.icon) ? iconRoom : 0;
+    const two = most((x) => beside(x) + inTwo(x.label, (part) => wide(part, 500)), Math.min(longest, wide(`${c.title} ${nodes.length}`, 500)));
+    const one = most((x) => beside(x) + nameWidth(x), two);
+    return { two, one, icon, all: most((x) => beside(x) + wide((x.tone && x.tone !== "ok" && x.state) || (x.sub ?? ""), 400), one) + icon };
+  });
+  const least = needs.reduce((sum, c) => sum + c.two, 0);
+  // Between them there is room for the longest mark, unless the names would
+  // have too little.
+  const marks = Math.max(0, ...links.map((b) => (b.mark ? 20 + wide(b.mark, 500) : 0)));
+  const between = n < 2 ? 0 : Math.floor(Math.max(leastBetween, Math.min(110, Math.max(width * 0.075, marks), (width - least) / (n - 1))));
+  const widths = share(
+    width - (n - 1) * between,
+    [needs.map((c) => c.two), needs.map((c) => c.one), needs.map((c) => c.one + c.icon), needs.map((c) => c.all)],
+    columns.map((c) => c.share ?? 1),
+  );
+  const xs: { x: number; w: number; icons: boolean }[] = [];
+  widths.forEach((w, i) => {
+    // Icons stand where they cost no name its line, and in a column of some
+    // width, where only its longest names then take two.
+    const { two, one, icon } = needs[i];
+    xs.push({ x: xs.length ? xs.at(-1)!.x + xs.at(-1)!.w + between : 0, w, icons: w >= one + icon || w >= Math.max(150, two + icon) });
+  });
+  const wraps = (x: FlowNode) => !heading(x.id) && beside(x) + (xs[x.column].icons && x.icon ? iconRoom : 0) + nameWidth(x) > xs[x.column].w;
+  const wrapped = shown.nodes.filter(wraps).map((x) => x.id).join("\n");
+  const l = useMemo(() => {
+    const tall = new Set(wrapped.split("\n"));
+    return layout(shown.nodes, shown.links, { heightOf: (id) => (heading(id) ? headingHeight : tall.has(id) ? nodeHeight + lineHeight : nodeHeight), gap, scale, least: 2 });
+  }, [shown, scale, wrapped]);
 
   const lit = useMemo(() => {
     const at = pinned ? [pinned] : hot;
@@ -278,7 +362,7 @@ export function FlowGraph({
   // Back from rows to a drawing it takes a little more room, so that a page
   // whose scroll bar comes and goes with its height settles on one of them.
   const [tight, setTight] = useState(false);
-  const cramped = width > 0 && width < narrow(n) + (tight ? 24 : 0);
+  const cramped = width > 0 && width < Math.max(narrow(n), least + (n - 1) * leastBetween) + (tight ? 24 : 0);
   if (cramped !== tight) setTight(cramped);
   const asTable = view === "table" || cramped;
   const found = active || q ? kept.size : null;
@@ -331,15 +415,18 @@ export function FlowGraph({
                 {t(open.size ? "flow.foldAll" : "flow.openAll")}
               </Button>
             )}
-            <Segmented
-              label={t("flow.view")}
-              value={view}
-              onChange={setView}
-              items={[
-                { value: "graph", label: t("flow.graph") },
-                { value: "table", label: t("flow.table") },
-              ]}
-            />
+            {/* Where only rows fit there is nothing to choose. */}
+            {!cramped && (
+              <Segmented
+                label={t("flow.view")}
+                value={view}
+                onChange={setView}
+                items={[
+                  { value: "graph", label: t("flow.graph") },
+                  { value: "table", label: t("flow.table") },
+                ]}
+              />
+            )}
           </div>
         </div>
       )}
@@ -362,11 +449,11 @@ export function FlowGraph({
           table(kept)
         ) : (
           width > 0 && (
-            <div className="-m-1 overflow-x-auto p-1">
+            <div>
               <span id={hintId} className="sr-only">
                 {t("flow.keys")}
               </span>
-              <div className="relative" style={{ width: inner, height: l.height + 30 }} role="group" aria-label={label} aria-describedby={hintId} onPointerLeave={() => (setHot(null), setTip(null))}>
+              <div className="relative" style={{ width, height: l.height + 30 }} role="group" aria-label={label} aria-describedby={hintId} onPointerLeave={() => (setHot(null), setTip(null))}>
                 {columns.map((c, i) => {
                   // A folded node counts for all it stands for.
                   const total = nodes.filter((x) => x.column === i && kept.has(x.id)).length;
@@ -377,7 +464,7 @@ export function FlowGraph({
                   );
                 })}
                 <div className="absolute inset-x-0 top-7.5">
-                  <svg width={inner} height={l.height} aria-hidden="true" className="absolute inset-0 overflow-visible" fill="none">
+                  <svg width={width} height={l.height} aria-hidden="true" className="absolute inset-0 overflow-visible" fill="none">
                     {l.bands.map((b) => {
                       const from = shown.nodes.find((x) => x.id === b.link.from)!;
                       const to = shown.nodes.find((x) => x.id === b.link.to)!;
@@ -468,10 +555,9 @@ export function FlowGraph({
                           lit && !lit.has(x.id) && "opacity-30",
                         )}
                       >
-                        {/* A narrow node has room for its name or its icon. */}
-                        {xs[x.column].w >= 150 && x.icon}
+                        {xs[x.column].icons && x.icon}
                         <span className="min-w-0 flex-1 leading-tight">
-                          <span className="block truncate text-[13px] font-medium">{x.label}</span>
+                          <span className={cn("text-[13px] font-medium", wraps(x) ? "line-clamp-2 wrap-anywhere" : "block truncate")}>{wraps(x) ? pieces(x.label).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>) : x.label}</span>
                           {(x.sub || x.state) && (
                             <span className={cn("block truncate text-xs text-muted-foreground", tone === "bad" && "text-destructive", tone === "warn" && "text-warning")}>{tone === "ok" ? x.sub : (x.state ?? x.sub)}</span>
                           )}
@@ -483,14 +569,14 @@ export function FlowGraph({
                             <ChevronDown className="size-3.5 -rotate-90" />
                           </span>
                         ) : (
-                          x.value && <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums [&_svg]:size-3.5">{x.value}</span>
+                          x.value && <span data-value="" className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums [&_svg]:size-3.5">{x.value}</span>
                         )}
                         <span className="sr-only">{said(x)}</span>
                       </button>
                     );
                   })}
                   {tip && (
-                    <div className="pointer-events-none absolute z-10 flex w-max max-w-64 flex-col gap-0.5 rounded-lg border bg-popover px-3 py-2 text-xs shadow-md" style={{ left: Math.min(tip.x + 14, inner - 230), top: tip.y + 14 }}>
+                    <div className="pointer-events-none absolute z-10 flex w-max max-w-64 flex-col gap-0.5 rounded-lg border bg-popover px-3 py-2 text-xs shadow-md" style={{ left: Math.min(tip.x + 14, width - 230), top: tip.y + 14 }}>
                       <span className="text-muted-foreground">
                         {shown.nodes.find((x) => x.id === tip.band.link.from)?.label} → {shown.nodes.find((x) => x.id === tip.band.link.to)?.label}
                       </span>

@@ -203,12 +203,14 @@ describe("in use", () => {
     await close();
   });
 
-  test("a flow settles on one view at every width", async () => {
+  test("a flow settles on one view at every width, and cuts no name", async () => {
     const { page, close } = await open("charts", desktop);
     const region = page.getByRole("group", { name: "Shops, routes and warehouses" });
     await region.waitFor();
     const restless: number[] = [];
+    const cut: string[] = [];
     let drawn = 0;
+    let wrapped = 0;
     for (let width = 540; width <= 1000; width += 10) {
       await page.setViewportSize({ width, height: 900 });
       const changes = await page.evaluate(async () => {
@@ -222,9 +224,15 @@ describe("in use", () => {
         return n;
       });
       if (changes) restless.push(width);
-      drawn += await region.count();
+      if ((await region.count()) === 0) continue;
+      drawn++;
+      const names = await region.locator("[data-tone] > span > span:first-child").evaluateAll((els) => els.map((e) => ({ name: e.textContent, cut: e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight, lines: Math.round(e.clientHeight / 16.25) })));
+      cut.push(...names.filter((n) => n.cut).map((n) => `${width}: ${n.name}`));
+      if (names.some((n) => n.lines === 2)) wrapped++;
     }
     assert.deepEqual(restless, []);
+    assert.deepEqual(cut, []);
+    assert.ok(wrapped > 0 && wrapped < drawn, "a long name takes two lines where there is no room for one");
     assert.ok(drawn > 0 && drawn < 47, "the widths tried have the graph and the rows");
     await close();
   });

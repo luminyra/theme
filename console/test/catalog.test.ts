@@ -30,3 +30,12 @@ test("both languages have the same strings with the same values to fill in", () 
     assert.deepEqual(fills(zh.get(k)!), fills(v), k);
   }
 });
+
+test("what is counted in English has a form for one", () => {
+  const en = flat(read("en"));
+  for (const [k, v] of en) {
+    if (/_(one|other)$/.test(k)) assert.ok(en.has(k.replace(/_\w+$/, "_one")) && en.has(k.replace(/_\w+$/, "_other")), k);
+    else assert.doesNotMatch(v, /\{\{count\}\}/, k);
+  }
+  assert.equal(en.get("charts.before_one"), "vs the day before");
+});

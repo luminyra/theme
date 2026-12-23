@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { chain, fold, type GraphNode, layout, scaleOf, settle } from "../src/lib/flow-graph.ts";
+import { chain, fold, type GraphNode, inTwo, layout, pieces, scaleOf, settle, share } from "../src/lib/flow-graph.ts";
 
 const nodes: GraphNode[] = [
   { id: "h1", column: 0, label: "a.example.com" },
@@ -59,4 +59,28 @@ test("the busiest node's bands take most of its edge; single ones are lines", ()
   assert.equal(scaleOf([{ from: "a", to: "b", value: 3000 }]), 5 / 3000);
   assert.equal(scaleOf([{ from: "a", to: "b", value: 1000 }, { from: "c", to: "b", value: 1 }]), 30 / 1001);
   assert.equal(scaleOf([]), 0);
+});
+
+test("a name is cut at its marks and between Chinese letters, not at the edge of a quote", () => {
+  assert.deepEqual(pieces("auth.example.com"), ["auth.", "example.", "com"]);
+  assert.deepEqual(pieces("/v1/me:send"), ["/", "v1/", "me:", "send"]);
+  assert.deepEqual(pieces("「内部 A」用户"), ["「内", "部", " ", "A」", "用", "户"]);
+  for (const name of ["", "plain", "平台 ios，另有 1 项"]) assert.equal(pieces(name).join(""), name);
+});
+
+test("on two lines a name is as wide as the longer half of its best cut", () => {
+  const wide = (s: string) => s.length;
+  assert.equal(inTwo("auth.example.com", wide), "example.com".length);
+  assert.equal(inTwo("one two", wide), 3);
+  assert.equal(inTwo("plain", wide), 5);
+});
+
+test("columns get what they cannot do without, then what they would like, then their share", () => {
+  const near = (got: number[], want: number[]) => got.forEach((w, i) => assert.ok(Math.abs(w - want[i]) < 0.01, `${got} is not ${want}`));
+  const wants = [[50, 50, 80], [60, 120, 80]];
+  near(share(600, wants, [1, 2, 1]), [150, 300, 150]);
+  // Where shares would take from a column what it needs, the others give.
+  near(share(300, wants, [2, 1, 1]), [100, 120, 80]);
+  // Not all can have the second: the smallest wish is met first.
+  near(share(210, wants, [1, 1, 1]), [60, 70, 80]);
 });

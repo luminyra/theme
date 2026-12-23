@@ -20,7 +20,7 @@ const shops = ["north.example", "south.example"];
 const houses = ["oak", "pine", "elm"];
 const ways: { shop: string; path: string; house: string; orders: number }[] = [
   { shop: "north.example", path: "/orders", house: "oak", orders: 420 },
-  { shop: "north.example", path: "/samples", house: "pine", orders: 60 },
+  { shop: "north.example", path: "/samples/by-post/to-schools", house: "pine", orders: 60 },
   { shop: "south.example", path: "/orders/south", house: "pine", orders: 210 },
   { shop: "south.example", path: "/returns", house: "elm", orders: 35 },
 ];
