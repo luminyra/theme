@@ -203,6 +203,32 @@ describe("in use", () => {
     await close();
   });
 
+  test("a flow settles on one view at every width", async () => {
+    const { page, close } = await open("charts", desktop);
+    const region = page.getByRole("group", { name: "Shops, routes and warehouses" });
+    await region.waitFor();
+    const restless: number[] = [];
+    let drawn = 0;
+    for (let width = 540; width <= 1000; width += 10) {
+      await page.setViewportSize({ width, height: 900 });
+      const changes = await page.evaluate(async () => {
+        const rest = (ms: number) => new Promise((done) => setTimeout(done, ms));
+        await rest(80);
+        let n = 0;
+        const watch = new MutationObserver((ms) => (n += ms.length));
+        watch.observe(document.querySelector("main")!, { childList: true, subtree: true });
+        await rest(120);
+        watch.disconnect();
+        return n;
+      });
+      if (changes) restless.push(width);
+      drawn += await region.count();
+    }
+    assert.deepEqual(restless, []);
+    assert.ok(drawn > 0 && drawn < 47, "the widths tried have the graph and the rows");
+    await close();
+  });
+
   test("a phone has the flow as rows", async () => {
     const { page, close } = await open("charts", phone);
     await page.getByRole("cell", { name: "/orders" }).first().waitFor();

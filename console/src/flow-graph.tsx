@@ -275,7 +275,12 @@ export function FlowGraph({
   }, [shown, pinned]);
 
   const pin = shown.nodes.find((x) => x.id === pinned);
-  const asTable = view === "table" || (width > 0 && width < narrow(n));
+  // Back from rows to a drawing it takes a little more room, so that a page
+  // whose scroll bar comes and goes with its height settles on one of them.
+  const [tight, setTight] = useState(false);
+  const cramped = width > 0 && width < narrow(n) + (tight ? 24 : 0);
+  if (cramped !== tight) setTight(cramped);
+  const asTable = view === "table" || cramped;
   const found = active || q ? kept.size : null;
   const clear = () => {
     setQuery("");
@@ -339,7 +344,11 @@ export function FlowGraph({
         </div>
       )}
       {meant?.note && <div className="border-b bg-brand-wash px-4 py-2.5 text-sm sm:px-5">{meant.note}</div>}
-      <div ref={box} className={cn("min-w-0", !asTable && "mx-4 my-4 sm:mx-5")}>
+      {/* The room for a drawing is measured apart from what stands in it: the
+          margins a table does not have would else make it narrower, and the
+          two would trade places without end. */}
+      <div ref={box} aria-hidden="true" className="mx-4 sm:mx-5" />
+      <div className={cn("min-w-0", !asTable && "mx-4 my-4 sm:mx-5")}>
         {kept.size === 0 ? (
           <div className="flex flex-col items-center pb-8">
             <EmptyState icon={SearchX} className="pb-3">
