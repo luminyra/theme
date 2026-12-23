@@ -4,8 +4,8 @@
 
 ### Added
 
-- `console.css`, an optional file on top of the theme with the look of Luminyra's consoles: white cards and bars on a page a cool shade off white; `--lm-brand`, which a console or its user may replace, and what goes with it; the sheet, bar and state colors, and eight tints for apps and people; `picture`, `pill` with `pill-ok`, `pill-warn`, `pill-bad`, `pill-off`, and `pill-info`, `tint-1` to `tint-8`; and the `text-title` and `text-section` styles. It takes the place of `ticket.css`, which was never released. `theme.css` and `tokens.css` are unchanged.
-- `@luminyra/console`, a package of its own in [`console/`](console): the React parts that the consoles share, in the look of `console.css`, with their texts in English and Chinese, menus for the language and the scheme on the pages before the console, a preview, and guides to starting a console and to moving one to this look. It is installed from git with `&path:/console`. `@luminyra/theme` still ships CSS alone and has no dependencies, and npm does not carry the new package.
+- `console.css`, an optional file on top of the theme with the look of Luminyra's consoles: white cards and bars on a page a cool shade off white; `--lm-brand`, which a console or its user may replace, and what goes with it; the sheet, bar and state colors, and eight tints for apps and people; `picture`, `pill` with `pill-ok`, `pill-warn`, `pill-bad`, `pill-off`, and `pill-info`, `tint-1` to `tint-8`; and the `text-title` and `text-section` styles. `theme.css` and `tokens.css` are unchanged.
+- `@luminyra/console`, a package of its own in [`console/`](console): the React parts that the consoles share, in the look of `console.css`, with their texts in English and Chinese, menus for the language and the scheme on the pages before the console, a preview, and a guide to starting a console. It is installed from git with `&path:/console`. `@luminyra/theme` still ships CSS alone and has no dependencies, and npm does not carry the new package.
 
 ## [0.1.0] - 2026-12-19
 

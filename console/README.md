@@ -22,7 +22,7 @@ It ships TypeScript source, which the console's Vite compiles. What it needs, fr
 | Detail pages | `detail-header`, `section`, `facts` |
 | Forms and dialogs | `form-dialog`, `form-section`, `form-field`, `confirm-dialog`, `secret-dialog`, `select-dropdown`, `combobox-dropdown`, `check-list`, `tag-input`, `segmented`, `accent-picker` |
 | States | `error-alert`, `empty-state`, `booting`, `ui/skeleton` |
-| Signing in | `pass-page`, with `look-menus` in its corner for the language and the scheme; `lib/ward` signs in at [ward](https://github.com/luminyra/ward), keeps the session in the tab and renews it; `lib/oidc` holds the protocol's checks alone |
+| Signing in | `entry-page`, with `look-menus` in its corner for the language and the scheme; `lib/ward` signs in at [ward](https://github.com/luminyra/ward), keeps the session in the tab and renews it; `lib/oidc` holds the protocol's checks alone |
 | Basic controls | `ui/*`, [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com) |
 
 A part belongs here when two consoles draw it alike, or differ only in what they pass to it. What a product alone has, such as its API client, its navigation, what it does when a sign-in fails, or a dialog with steps of its own, stays in that console: do not add a switch here for one of them.
@@ -44,26 +44,6 @@ Start from [till's](https://github.com/luminyra/till/tree/main/web): it signs in
 9. **Check it**: `pnpm lint`, `pnpm test` and `pnpm build`; then every page in both languages and schemes at 1440, 1024 and 390 pixels, under the CSP of `deploy/nginx.conf.template`, with an API that fails, that is slow and that has nothing.
 
 The colors come with the package: blue, unless the user picks another. A chart's own colors go in the console's `styles.css`, as weir's do.
-
-## Moving a console to this look
-
-For a console on the package as it was with tickets. Most of the look comes with the new commit; `tsc` finds what is left, and these are the replacements:
-
-| Before | Now |
-| --- | --- |
-| `@import "@luminyra/theme/ticket.css"` | `@import "@luminyra/theme/console.css"` |
-| `IdTicket` of `id-ticket` | `DetailHeader` of `detail-header`, with the same properties; `stub` is `avatar` |
-| `IdTicketSkeleton` | `DetailHeaderSkeleton` |
-| `<ErrorAlert>` alone in place of a detail page | `DetailError`, which keeps the page's heading |
-| `<ErrorAlert className={passError}>` | `<ErrorAlert>`, or the `error` of `PassPage` |
-| `Aside` | `Section` |
-| `bg-field`, `text-on-field` and such | `bg-bar`, `text-on-bar`, `text-on-bar-muted` |
-| `--console-pass`, and a `--lm-brand` of the console's own | None: remove them, so that all consoles have the same blue |
-
-1. Write the overview anew: its `ticket`, `drawing` and `bg-ticket` have no replacement. Take ward's as the example, and show only what the API answers.
-2. Leave `features/auth` alone otherwise. The language and scheme menus are in `PassPage`, and what is picked goes to ward and back by itself.
-3. Search the code for `ticket`, `drawing`, `stub`, `rounded-2xl` and `rounded-3xl`: `tsc` does not see class names. Cards are `rounded-xl` and have a border, without a shadow.
-4. Check it as in step 9 above.
 
 ## Motion
 
