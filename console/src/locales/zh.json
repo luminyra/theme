@@ -1,0 +1,104 @@
+{
+  "accent": {
+    "label": "主题色",
+    "names": {
+      "blue": "蓝（默认）",
+      "butter": "奶油黄",
+      "custom": "自定义颜色…",
+      "emerald": "翠绿",
+      "graphite": "石墨",
+      "orange": "橙",
+      "pink": "粉",
+      "teal": "青绿",
+      "violet": "紫罗兰"
+    },
+    "use": "使用「{{name}}」主题色"
+  },
+  "common": {
+    "actions": "操作",
+    "actionsFor": "{{name}} 的操作",
+    "add": "添加",
+    "areYouSure": "确认操作？",
+    "cancel": "取消",
+    "clear": "清除",
+    "close": "关闭",
+    "copied": "已复制",
+    "copiedToClipboard": "已复制到剪贴板",
+    "copy": "复制",
+    "copyRefused": "浏览器不允许复制。",
+    "create": "创建",
+    "created": "创建于",
+    "delete": "删除",
+    "discard": "放弃更改",
+    "done": "已完成",
+    "edit": "编辑",
+    "loading": "加载中",
+    "name": "名称",
+    "noMatches": "没有匹配项。",
+    "nothingHere": "暂无数据。",
+    "remove": "移除",
+    "save": "保存",
+    "saved": "已保存",
+    "search": "搜索",
+    "showOptions": "显示选项",
+    "time": "时间"
+  },
+  "finder": {
+    "button": "搜索",
+    "close": "关闭",
+    "description": "查找页面，或更改偏好设置。",
+    "empty": "没有找到「{{query}}」相关的内容。",
+    "language": "切换到{{name}}",
+    "move": "选择",
+    "open": "搜索页面",
+    "openHint": "打开",
+    "placeholder": "输入页面名称…",
+    "preferences": "偏好设置",
+    "recent": "最近访问",
+    "scheme": "使用{{name}}配色",
+    "title": "全局搜索"
+  },
+  "forms": {
+    "required": "必填。"
+  },
+  "login": {
+    "expired": "登录已失效，请重新登录。",
+    "failed": "登录失败：{{reason}}",
+    "hint": "登录在 {{host}} 的登录页进行。",
+    "leaving": "正在前往登录页",
+    "submit": "去登录"
+  },
+  "nav": {
+    "appearance": "外观",
+    "breadcrumb": "当前位置",
+    "dark": "深色",
+    "language": "语言",
+    "light": "浅色",
+    "menu": "菜单",
+    "signOut": "退出",
+    "system": "跟随系统",
+    "toggleSidebar": "切换侧边栏"
+  },
+  "notFound": {
+    "description": "这个地址没有对应的页面。",
+    "home": "返回概览",
+    "title": "页面不存在"
+  },
+  "secret": {
+    "once": "只显示这一次，关闭后无法再查看，请先复制保存。",
+    "saved": "我已保存"
+  },
+  "table": {
+    "actions": "操作",
+    "bulk": "批量操作",
+    "clear": "取消选择",
+    "next": "下一页",
+    "pageOf": "第 {{page}} / {{pages}} 页",
+    "pageOfMore": "第 {{page}} / {{pages}}+ 页",
+    "previous": "上一页",
+    "selectPage": "选择本页",
+    "selectRow": "选择这一行",
+    "selected_one": "已选 {{count}} 项",
+    "selected_other": "已选 {{count}} 项"
+  }
+}

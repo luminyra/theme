@@ -5,6 +5,7 @@
 ### Added
 
 - `ticket.css`, an optional file on top of the theme with the ticket look of Luminyra's consoles: `--lm-brand` and a field derived from it, the sheet, ticket paper, state colors, and eight tints for apps and people; `ticket`, `torn`, `drawing`, `pill` with `pill-ok`, `pill-warn`, `pill-bad`, `pill-off`, and `pill-info`, `tint-1` to `tint-8`; and the `text-title` and `text-section` styles. `theme.css` and `tokens.css` are unchanged.
+- `@luminyra/console`, a package of its own in [`console/`](console): the React parts that the consoles share, in the ticket look, with their texts in English and Chinese, a preview and a guide to starting a console. It is installed from git with `&path:/console`. `@luminyra/theme` still ships CSS alone and has no dependencies, and npm does not carry the new package.
 
 ## [0.1.0] - 2026-12-19
 

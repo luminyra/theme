@@ -1,0 +1,17 @@
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vite";
+
+// The preview: every component of the package, in a console of made-up data.
+export default defineConfig({
+  root: "preview",
+  base: "./",
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: [
+      { find: "@luminyra/console/styles.css", replacement: new URL("./console.css", import.meta.url).pathname },
+      { find: "@luminyra/console", replacement: new URL("./src", import.meta.url).pathname },
+    ],
+  },
+  build: { outDir: "../dist", emptyOutDir: true },
+});

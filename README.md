@@ -2,7 +2,7 @@
 
 # theme
 
-`@luminyra/theme` is the shared theme for Luminyra front ends: color scales, type styles, radius, shadows, and materials. It ships CSS files and nothing else: no component classes in the theme and no React components. The look of the consoles, `ticket.css`, is a file of its own.
+`@luminyra/theme` is the shared theme for Luminyra front ends: color scales, type styles, radius, shadows, and materials. It ships CSS files and nothing else: no component classes in the theme and no React components. The look of the consoles, `ticket.css`, is a file of its own, and their React parts are a separate package, [`@luminyra/console`](console/README.md).
 
 <p align="center"><img src="https://images.luminyra.dev/luminyra/github/theme/cover-v4.webp" alt="A fan of paint swatches sits beside a two-tone brush stroke." width="640"></p>
 
@@ -168,6 +168,8 @@ A console sets its own `--lm-brand`, with `-hover`, `-wash`, `-ink`, `-ring`, an
   </main>
 </div>
 ```
+
+The shell, tables, forms and pages drawn this way are in [`@luminyra/console`](console/README.md).
 
 The field uses relative colors, which every browser the theme supports has except Safari before 18.
 

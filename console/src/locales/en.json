@@ -1,0 +1,104 @@
+{
+  "accent": {
+    "label": "Theme color",
+    "names": {
+      "blue": "Blue (default)",
+      "butter": "Butter",
+      "custom": "Custom color…",
+      "emerald": "Emerald",
+      "graphite": "Graphite",
+      "orange": "Orange",
+      "pink": "Pink",
+      "teal": "Teal",
+      "violet": "Violet"
+    },
+    "use": "Use the {{name}} theme color"
+  },
+  "common": {
+    "actions": "Actions",
+    "actionsFor": "Actions for {{name}}",
+    "add": "Add",
+    "areYouSure": "Are you sure?",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "close": "Close",
+    "copied": "Copied",
+    "copiedToClipboard": "Copied to the clipboard",
+    "copy": "Copy",
+    "copyRefused": "The browser did not allow copying.",
+    "create": "Create",
+    "created": "Created",
+    "delete": "Delete",
+    "discard": "Discard",
+    "done": "Done",
+    "edit": "Edit",
+    "loading": "Loading",
+    "name": "Name",
+    "noMatches": "No matches.",
+    "nothingHere": "Nothing here yet.",
+    "remove": "Remove",
+    "save": "Save",
+    "saved": "Saved",
+    "search": "Search",
+    "showOptions": "Show options",
+    "time": "Time"
+  },
+  "finder": {
+    "button": "Search",
+    "close": "Close",
+    "description": "Find a page, or change preferences.",
+    "empty": "Nothing matches “{{query}}”.",
+    "language": "Switch to {{name}}",
+    "move": "Move",
+    "open": "Search pages",
+    "openHint": "Open",
+    "placeholder": "A page…",
+    "preferences": "Preferences",
+    "recent": "Recent",
+    "scheme": "Use the {{name}} scheme",
+    "title": "Search"
+  },
+  "forms": {
+    "required": "Required."
+  },
+  "login": {
+    "expired": "Your session has ended. Sign in again.",
+    "failed": "Signing in failed: {{reason}}",
+    "hint": "You sign in on the login page of {{host}}.",
+    "leaving": "Going to the login page",
+    "submit": "Go to the login page"
+  },
+  "nav": {
+    "appearance": "Appearance",
+    "breadcrumb": "Breadcrumb",
+    "dark": "Dark",
+    "language": "Language",
+    "light": "Light",
+    "menu": "Menu",
+    "signOut": "Sign out",
+    "system": "System",
+    "toggleSidebar": "Toggle sidebar"
+  },
+  "notFound": {
+    "description": "There is no page at this address.",
+    "home": "Go to the overview",
+    "title": "Page not found"
+  },
+  "secret": {
+    "once": "This is shown only now and cannot be seen again; copy it before closing.",
+    "saved": "I've saved it"
+  },
+  "table": {
+    "actions": "Actions",
+    "bulk": "Bulk actions",
+    "clear": "Clear",
+    "next": "Next page",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "pageOfMore": "Page {{page}} of {{pages}}+",
+    "previous": "Previous page",
+    "selectPage": "Select this page",
+    "selectRow": "Select row",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected"
+  }
+}
