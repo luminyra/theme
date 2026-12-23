@@ -178,7 +178,44 @@ function App() {
             </Scope>
           </Scope>
         </section>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="text-heading-20">票根</h2>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Tickets className="light" title="浅色" />
+            <Tickets className="dark" title="深色" />
+          </div>
+        </section>
       </main>
+    </div>
+  );
+}
+
+function Tickets({ className, title }: { className: string; title: string }) {
+  return (
+    <div className={`${className} grid grid-cols-[7rem_1fr] overflow-hidden rounded-lg bg-field text-on-field`}>
+      <p className="p-4 text-label-14">
+        {title}
+        <span className="block text-on-field-muted">field</span>
+      </p>
+      <div className="torn flex flex-col gap-4 bg-(--lm-sheet) p-6 pl-8 text-(--lm-sheet-ink)">
+        <h3 className="text-title">标题</h3>
+        <div className="grid grid-cols-2 gap-3">
+          {["tint-1", "tint-2", "tint-3", "tint-4", "tint-5", "tint-6", "tint-7", "tint-8"].map((tint, i) => (
+            <div key={tint} className="ticket grid h-16 grid-cols-[var(--stub)_1fr] overflow-hidden rounded-lg bg-ticket [--notch:5px] [--stub:3.5rem]">
+              <span className={`${tint} grid place-items-center border-r-2 border-dashed border-(--lm-sheet) font-semibold`}>{i + 1}</span>
+              <span className="self-center px-3 text-label-14">{tint}</span>
+            </div>
+          ))}
+        </div>
+        <p className="flex flex-wrap gap-2">
+          <span className="pill pill-ok">正常</span>
+          <span className="pill pill-warn">未验证</span>
+          <span className="pill pill-bad">已停用</span>
+          <span className="pill pill-off">已吊销</span>
+          <span className="pill pill-info">提示</span>
+        </p>
+      </div>
     </div>
   );
 }

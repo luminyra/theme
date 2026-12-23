@@ -1,0 +1,198 @@
+/*
+ * The ticket look of Luminyra's consoles, on top of the theme: a colored field
+ * that holds the way around, a sheet torn off it that holds the page, and
+ * tickets on warm paper for what the console is about, such as an app or a
+ * person. Needs Tailwind CSS; import it after the theme.
+ *
+ * A console sets --lm-brand, its main color, and the tokens after it that go
+ * with that color. The field follows from it, so every console, and every
+ * accent its users pick, has one of its own.
+ */
+
+@layer theme {
+  :root,
+  .light,
+  .dark,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    /* What is pressed, its hover, the ink on it, a wash for what is selected and ink in the color. */
+    --lm-brand: light-dark(oklch(0.523 0.224 264.6), oklch(0.577 0.211 265.0));
+    --lm-brand-hover: light-dark(oklch(0.454 0.202 264.7), oklch(0.530 0.216 264.8));
+    --lm-on-brand: oklch(1 0 0);
+    --lm-brand-wash: light-dark(oklch(0.948 0.024 265.6), oklch(0.327 0.090 266.4));
+    --lm-brand-ink: light-dark(oklch(0.489 0.213 264.5), oklch(0.797 0.102 265.0));
+    --lm-brand-ring: light-dark(oklch(0.647 0.174 265.4), oklch(0.691 0.162 265.6));
+
+    /* The field is the brand held down: deep enough to sit beside all day, and always dark enough for white. */
+    --lm-field: light-dark(
+      oklch(from var(--lm-brand) 0.43 min(c * 0.64, 0.155) h),
+      oklch(from var(--lm-brand) 0.33 min(c * 0.46, 0.095) h)
+    );
+    --lm-on-field: light-dark(oklch(1 0 0), oklch(0.946 0.017 267.8));
+    --lm-on-field-muted: light-dark(oklch(0.919 0.033 268.7), oklch(0.812 0.049 268.3));
+    --lm-field-ring: oklch(0.885 0.118 82.9);
+
+    /* The sheet, what is raised above it, and what floats over it. */
+    --lm-sheet: light-dark(oklch(1 0 0), oklch(0.212 0.051 268.5));
+    --lm-sheet-raised: light-dark(oklch(1 0 0), oklch(0.244 0.059 268.0));
+    --lm-sheet-sunk: light-dark(oklch(0.967 0.010 267.4), oklch(0.293 0.064 267.7));
+    --lm-sheet-float: light-dark(oklch(1 0 0), oklch(0.273 0.063 268.2));
+    --lm-sheet-ink: light-dark(oklch(0.254 0.055 266.3), oklch(0.946 0.017 267.8));
+    --lm-sheet-muted: light-dark(oklch(0.494 0.050 267.6), oklch(0.757 0.046 266.8));
+    --lm-sheet-line: light-dark(oklch(0.924 0.018 264.5), oklch(0.349 0.072 268.0));
+    --lm-sheet-line-strong: light-dark(oklch(0.860 0.028 265.4), oklch(0.451 0.074 267.0));
+
+    /* A ticket's paper, and rules on it. */
+    --lm-ticket: light-dark(oklch(0.961 0.035 85.4), oklch(0.297 0.075 268.1));
+    --lm-ticket-line: light-dark(oklch(0.883 0.067 86.2), oklch(0.420 0.086 269.1));
+    --lm-drawing: light-dark(oklch(0.931 0.061 81.6), oklch(0.844 0.072 82.6));
+
+    /* State, as text on the sheet, on a ticket and on its own pill. */
+    --lm-ok: light-dark(oklch(0.489 0.082 187.0), oklch(0.736 0.105 183.3));
+    --lm-warn: light-dark(oklch(0.462 0.134 40.9), oklch(0.811 0.163 75.6));
+    --lm-bad: light-dark(oklch(0.515 0.190 29.5), oklch(0.745 0.145 25.0));
+
+    /* Tints that tell apps and people apart, under one ink. Neighbors differ in hue, so items numbered in turn never look alike. */
+    --lm-tint-1: light-dark(oklch(0.886 0.099 80.9), oklch(0.803 0.100 80.6));
+    --lm-tint-2: light-dark(oklch(0.873 0.062 266.9), oklch(0.778 0.079 266.0));
+    --lm-tint-3: light-dark(oklch(0.827 0.084 33.5), oklch(0.739 0.089 33.2));
+    --lm-tint-4: light-dark(oklch(0.868 0.053 119.2), oklch(0.765 0.063 120.0));
+    --lm-tint-5: light-dark(oklch(0.845 0.085 308.0), oklch(0.738 0.100 308.0));
+    --lm-tint-6: light-dark(oklch(0.856 0.054 183.0), oklch(0.751 0.059 182.1));
+    --lm-tint-7: light-dark(oklch(0.863 0.065 356.3), oklch(0.755 0.076 354.9));
+    --lm-tint-8: light-dark(oklch(0.841 0.020 263.0), oklch(0.736 0.030 263.4));
+    --lm-on-tint: oklch(0.301 0.082 266.5);
+  }
+}
+
+@theme inline {
+  --color-brand: var(--lm-brand);
+  --color-brand-hover: var(--lm-brand-hover);
+  --color-on-brand: var(--lm-on-brand);
+  --color-brand-wash: var(--lm-brand-wash);
+  --color-brand-ink: var(--lm-brand-ink);
+  --color-field: var(--lm-field);
+  --color-on-field: var(--lm-on-field);
+  --color-on-field-muted: var(--lm-on-field-muted);
+  --color-sheet: var(--lm-sheet);
+  --color-ticket: var(--lm-ticket);
+  --color-ticket-line: var(--lm-ticket-line);
+  --color-on-tint: var(--lm-on-tint);
+
+  /* A console's titles are larger than the theme's headings; the rest of its text is label and copy. */
+  --text-title: clamp(1.75rem, 1.5rem + 1.25vw, 2.25rem);
+  --text-title--line-height: 1.22;
+  --text-title--letter-spacing: calc(-0.02em * var(--lm-tracking-scale));
+  --text-title--font-weight: 700;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.5rem;
+  --text-section--letter-spacing: calc(-0.005em * var(--lm-tracking-scale));
+  --text-section--font-weight: 600;
+}
+
+/*
+ * A ticket's outline: two notches of radius --notch where the perforation,
+ * --stub from the left, meets its edges. Clip it with overflow-hidden and
+ * draw the perforation as a dashed border in the color behind.
+ */
+@utility ticket {
+  --notch: 8px;
+  --stub: 5.5rem;
+  mask:
+    radial-gradient(circle var(--notch) at var(--stub) 0, #0000 96%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--stub) 100%, #0000 96%, #000) 0 100% / 100% 51% no-repeat;
+}
+
+/* A sheet torn off the field at its left, along a perforation. */
+@utility torn {
+  mask: radial-gradient(circle 5px at 0 50%, #0000 94%, #000) 0 0 / 100% 20px repeat-y;
+}
+
+/* A drawing on paper of its own color fades into the paper around it. */
+@utility drawing {
+  background-color: var(--lm-drawing);
+
+  & > img {
+    mask:
+      linear-gradient(#0000, #000 12% 88%, #0000),
+      linear-gradient(90deg, #0000, #000 10% 90%, #0000);
+    mask-composite: intersect;
+    @variant dark {
+      filter: brightness(0.92);
+    }
+  }
+}
+
+/* A state is a dot and a word on a wash of its color, never color alone. */
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: fit-content;
+  height: 1.5rem;
+  gap: 0.375rem;
+  padding-inline: 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--pill);
+  background-color: color-mix(in oklab, var(--pill) 11%, transparent);
+
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background-color: currentColor;
+  }
+}
+@utility pill-ok {
+  --pill: var(--lm-ok);
+}
+@utility pill-warn {
+  --pill: var(--lm-warn);
+}
+@utility pill-bad {
+  --pill: var(--lm-bad);
+}
+@utility pill-off {
+  --pill: var(--lm-sheet-muted);
+}
+@utility pill-info {
+  --pill: var(--lm-brand-ink);
+}
+
+@utility tint-1 {
+  color: var(--lm-on-tint);
+  background-color: var(--lm-tint-1);
+}
+@utility tint-2 {
+  color: var(--lm-on-tint);
+  background-color: var(--lm-tint-2);
+}
+@utility tint-3 {
+  color: var(--lm-on-tint);
+  background-color: var(--lm-tint-3);
+}
+@utility tint-4 {
+  color: var(--lm-on-tint);
+  background-color: var(--lm-tint-4);
+}
+@utility tint-5 {
+  color: var(--lm-on-tint);
+  background-color: var(--lm-tint-5);
+}
+@utility tint-6 {
+  color: var(--lm-on-tint);
+  background-color: var(--lm-tint-6);
+}
+@utility tint-7 {
+  color: var(--lm-on-tint);
+  background-color: var(--lm-tint-7);
+}
+@utility tint-8 {
+  color: var(--lm-on-tint);
+  background-color: var(--lm-tint-8);
+}

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `ticket.css`, an optional file on top of the theme with the ticket look of Luminyra's consoles: `--lm-brand` and a field derived from it, the sheet, ticket paper, state colors, and eight tints for apps and people; `ticket`, `torn`, `drawing`, `pill` with `pill-ok`, `pill-warn`, `pill-bad`, `pill-off`, and `pill-info`, `tint-1` to `tint-8`; and the `text-title` and `text-section` styles. `theme.css` and `tokens.css` are unchanged.
+
 ## [0.1.0] - 2026-12-19
 
 First release, as `v0.1.0`.

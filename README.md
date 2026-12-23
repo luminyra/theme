@@ -2,7 +2,7 @@
 
 # theme
 
-`@luminyra/theme` is the shared theme for Luminyra front ends: color scales, type styles, radius, shadows, and materials. It ships two CSS files and nothing else: no component classes and no React components.
+`@luminyra/theme` is the shared theme for Luminyra front ends: color scales, type styles, radius, shadows, and materials. It ships CSS files and nothing else: no component classes in the theme and no React components. The look of the consoles, `ticket.css`, is a file of its own.
 
 <p align="center"><img src="https://images.luminyra.dev/luminyra/github/theme/cover-v4.webp" alt="A fan of paint swatches sits beside a two-tone brush stroke." width="640"></p>
 
@@ -134,6 +134,42 @@ Headings and labels tighten Latin text. Inside `lang="zh"`, `ja`, or `ko`, track
 The edge is part of the shadow (`--lm-shadow-*`), not a border. Dark mode uses a white edge and deeper shades so the edge stays visible. The shadows are also available as `shadow-base` through `shadow-modal`.
 
 Color transitions use `--lm-duration` (150ms), which drops to zero under `prefers-reduced-motion: reduce`.
+
+## Ticket look
+
+`ticket.css` is the shared look of Luminyra's consoles. It is separate, so sites that import only the theme get none of it.
+
+```css
+@import "tailwindcss";
+@import "@luminyra/theme";
+@import "@luminyra/theme/ticket.css";
+```
+
+A console sets its own `--lm-brand`, with `-hover`, `-wash`, `-ink`, `-ring`, and `--lm-on-brand` to match, on the same selectors as any color. The field is derived from the brand, always dark enough for white text and lighter than the dark sheet.
+
+| Name | Use |
+| --- | --- |
+| `bg-field`, `text-on-field`, `text-on-field-muted` | The colored area around the page, such as the sidebar |
+| `torn` | The page's sheet, torn off the field at its left |
+| `ticket` | The outline of a ticket. `--stub` is where the perforation runs from the left, `--notch` the radius of the notches. Add `overflow-hidden`, and a dashed border in the color behind for the perforation. |
+| `bg-ticket`, `border-ticket-line` | A ticket's paper and the rules on it |
+| `drawing` | A picture on paper, its edges fading into the paper |
+| `pill` with `pill-ok`, `pill-warn`, `pill-bad`, `pill-off`, `pill-info` | A state, as a dot and a word |
+| `tint-1` … `tint-8` | Apps and people. Give apps their tints in order of creation, so the first eight all differ. |
+| `text-title`, `text-section` | A page's title and its sections' titles |
+
+```tsx
+<div className="bg-field text-on-field">
+  <main className="torn bg-(--lm-sheet) p-8 text-(--lm-sheet-ink)">
+    <article className="ticket grid grid-cols-[var(--stub)_1fr] overflow-hidden rounded-xl bg-ticket">
+      <div className="tint-1 grid place-items-center border-r-2 border-dashed border-(--lm-sheet)">W</div>
+      <p className="p-4">ward <span className="pill pill-ok">Active</span></p>
+    </article>
+  </main>
+</div>
+```
+
+The field uses relative colors, which every browser the theme supports has except Safari before 18.
 
 ## Overriding tokens
 

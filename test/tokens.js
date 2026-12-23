@@ -4,11 +4,13 @@ import { compile } from "@tailwindcss/node";
 
 export const root = new URL("..", import.meta.url).pathname;
 export const tokensCss = readFileSync(new URL("../tokens.css", import.meta.url), "utf8");
+export const ticketCss = readFileSync(new URL("../ticket.css", import.meta.url), "utf8");
 export const themeCss = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
 
 /* Compiles Tailwind with the theme and returns the CSS for the given classes. */
-export async function build(candidates) {
-  const compiler = await compile(`@import "tailwindcss";\n@import "./theme.css";\n`, {
+export async function build(candidates, entries = ["theme.css"]) {
+  const imports = entries.map((entry) => `@import "./${entry}";\n`).join("");
+  const compiler = await compile(`@import "tailwindcss";\n${imports}`, {
     base: root,
     onDependency() {},
   });
@@ -16,9 +18,9 @@ export async function build(candidates) {
 }
 
 /* Every `--lm-name: value;` declaration. Each token is declared once. */
-export function readTokens() {
+export function readTokens(css = tokensCss) {
   const map = new Map();
-  for (const [, name, value] of tokensCss.matchAll(/(--lm-[\w-]+):\s*([^;]+);/g)) {
+  for (const [, name, value] of css.matchAll(/(--lm-[\w-]+):\s*([^;]+);/g)) {
     map.set(name, value.trim());
   }
   return map;
