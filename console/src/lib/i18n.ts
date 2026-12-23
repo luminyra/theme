@@ -8,14 +8,18 @@ import zodZh from "zod/v4/locales/zh-CN.js";
 import kitEn from "../locales/en.json";
 import { type Catalog, merge } from "./catalog";
 import { formatIn } from "./format";
-import { keepLanguage, openLook, pickedLanguage, type Tongue } from "./look";
+import { keepLanguage, onLook, openLook, pickedLanguage, type Tongue } from "./look";
 
 export const languages = { en: "English", zh: "中文" } as const satisfies Record<Tongue, string>;
 export type Language = keyof typeof languages;
 
+// spoken is the language picked that is spoken now, or null for the browser's.
+let spoken: Language | null = null;
+
 // pickLanguage speaks a language from now on, and keeps it.
 export function pickLanguage(language: Language) {
   keepLanguage(language);
+  spoken = language;
   return i18n.changeLanguage(language);
 }
 
@@ -24,11 +28,19 @@ export function pickLanguage(language: Language) {
 // it, so that no key and no English shows in its place. English is bundled,
 // as Chinese falls back to it; Chinese is a chunk of its own.
 //
-// The language follows the browser's until one is picked from the user
-// menu or on ward's login page; the pick is kept in the browser (lib/look).
+// The language follows the browser's until one is picked in the top bar,
+// on ward's login page or in another console that shares its look; the
+// pick is kept in the browser (lib/look).
 // Dates and zod's validation messages follow it too.
 export function startI18n({ name, en, zh }: { name: string; en: Catalog; zh: () => Promise<{ default: Catalog }> }) {
   openLook(name);
+  spoken = pickedLanguage();
+  onLook(() => {
+    const picked = pickedLanguage();
+    if (picked === spoken) return;
+    spoken = picked;
+    void i18n.changeLanguage(picked ?? undefined);
+  });
   const chinese: BackendModule = {
     type: "backend",
     init() {},
@@ -59,7 +71,7 @@ export function startI18n({ name, en, zh }: { name: string; en: Catalog; zh: () 
       load: "languageOnly",
       fallbackLng: "en",
       interpolation: { escapeValue: false },
-      lng: pickedLanguage() ?? undefined,
+      lng: spoken ?? undefined,
       detection: { order: ["navigator"], caches: [] },
     });
 }

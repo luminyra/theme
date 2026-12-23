@@ -9,7 +9,8 @@ import { type Accent, accents } from "./lib/accent";
 
 // AccentPicker picks the theme color: a swatch per preset, and a last one
 // that opens the system's color picker for a color of one's own. Inside a
-// menu its swatches are items of that menu, which the arrow keys reach.
+// menu its swatches are items of that menu, which the arrow keys reach and a
+// pick closes; the menu stays for a color of one's own, whose picker it holds.
 export function AccentPicker({ menu = false, className }: { menu?: boolean; className?: string }) {
   const { t } = useTranslation();
   const { accent, setAccent, custom, setCustom } = useTheme();
@@ -46,7 +47,7 @@ export function AccentPicker({ menu = false, className }: { menu?: boolean; clas
             {on && <Check className="size-3.5 [color:var(--accent-on,#1d2939)] drop-shadow-sm" strokeWidth={3} />}
           </button>
         );
-        return menu ? <Menu.RadioItem key={a} value={a} closeOnClick={false} nativeButton render={swatch} /> : swatch;
+        return menu ? <Menu.RadioItem key={a} value={a} closeOnClick={a !== "custom"} nativeButton render={swatch} /> : swatch;
       })}
       <input ref={input} type="color" className="sr-only" tabIndex={-1} aria-hidden="true" value={custom} onChange={(e) => setCustom(e.target.value)} />
     </Group>

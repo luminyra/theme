@@ -15,19 +15,31 @@ It ships TypeScript source, which the console's Vite compiles. What it needs, fr
 
 | For | Files |
 | --- | --- |
-| Starting up | `console` (`renderConsole`), `theme-provider`, `lib/i18n`, `lib/query` (sessions that end, errors as toasts, lists read again after a change), `styles.css` |
+| Starting up | `console` (`renderConsole`), `theme-provider`, `lib/i18n`, `lib/look`, `vite` (the first paint waits for the picked scheme), `lib/query` (sessions that end, errors as toasts, lists read again after a change), `styles.css` |
 | Around the page | `shell`, `sidebar`, `user-menu`, `command-palette`, `crumbs`, `page-header`, `not-found` |
 | The overview | `overview`: `Counts`, `Todos`, `Picture` and their columns |
 | Lists | `data-table/*`, `cells`, `row-menu`, `tags`, `when` |
 | Detail pages | `detail-header`, `section`, `facts` |
 | Forms and dialogs | `form-dialog`, `form-section`, `form-field`, `confirm-dialog`, `secret-dialog`, `select-dropdown`, `combobox-dropdown`, `check-list`, `tag-input`, `segmented`, `accent-picker` |
 | States | `error-alert`, `empty-state`, `booting`, `ui/skeleton` |
-| Signing in | `entry-page`, with `look-menus` in its corner for the language and the scheme; `lib/ward` signs in at [ward](https://github.com/luminyra/ward), keeps the session in the tab and renews it; `lib/oidc` holds the protocol's checks alone |
+| Signing in | `entry-page`, with the `look-menus` for the language and the scheme in its corner; `lib/ward` signs in at [ward](https://github.com/luminyra/ward), keeps the session in the tab and renews it; `lib/oidc` holds the protocol's checks alone |
 | Basic controls | `ui/*`, [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com) |
 
 A part belongs here when two consoles draw it alike, or differ only in what they pass to it. What a product alone has, such as its API client, its navigation, what it does when a sign-in fails, or a dialog with steps of its own, stays in that console: do not add a switch here for one of them.
 
 A console gives its texts to `startI18n`. They lie over the shared ones, so a console may also reword a shared text by using its key. `lib/format` is JavaScript with types beside it, because Node's test runner reads it from `node_modules`.
+
+## One look in all of a deployment's consoles
+
+The language, the theme color and the light or dark scheme are picked by three buttons in the top bar. Each console keeps them for itself, unless its `config.json` names a `look_domain`:
+
+```json
+{ "look_domain": "example.com" }
+```
+
+The domain is the console's own host or one above it, and the same in every console and in ward's `look_domain`. A pick in one console then holds in all of them, and so does one of the language or the scheme on ward's login page, which has no theme color; a console that is open follows when it is looked at again, and keeps what is typed in it. The picks are in cookies of that domain: `luminyra_language` (`en`, `zh-CN`), `luminyra_theme` (`light`, `dark`, `system`) and `luminyra_accent` (the name of a theme color, or `custom-` and the six hex digits of one's own). They are `Secure` over HTTPS and `SameSite=Lax`, last a year and are renewed at each visit, because Safari drops what a script wrote after a week. Every host of the domain gets them and may set them, so a value that is none of these is ignored.
+
+The first of these decides: what was just picked on the page, the cookies, what the console kept by itself, and what the browser asks for. The first console opened after the setting is made shares what it had kept. The others then follow it. A domain that is not above the console, an IP address and `localhost` share nothing, nor does one that browsers keep for registering names, such as `co.uk`. The sidebar and what was opened lately stay each console's own. A theme color that is blue, the default, is not shared from what a console had kept, as consoles used to write it down for everyone.
 
 ## A new console
 
@@ -40,7 +52,7 @@ Start from [till's](https://github.com/luminyra/till/tree/main/web): it signs in
 5. **Lay out the way around it**: routes in `router.tsx`, their groups and icons in `components/layout/nav.ts`, which the sidebar, the crumbs and the search all read, and what else the search finds in `command-menu.tsx`.
 6. **Write the pages** in `src/features`. A list is a `PageHeader` and a `DataTable` in a `Card`; give the table its `error`, and it shows that in place of rows. A detail page is a `DetailHeader`, with `DetailHeaderSkeleton` while it loads so that the page has its `h1`, `DetailError` when it cannot be read, and `Section`s below. A form is a `FormDialog`, or a `FormSection` in `Settings` on a settings page. The overview is a `PageHeader` with its figures as `Counts`, then `overviewColumns`: what needs doing in `Todos` and the product's own list, and beside them the small `Picture` and a few facts. A button that sends something of its own does it through `useAction` of `lib/use-action`, so that a quick second click does not send it twice.
 7. **Write the texts** in `src/locales/en.json` and `zh.json`: `nav.tagline`, `nav.groups`, `nav.pages`, `roles`, `login.title`, `login.unconfigured`, `noAccess`, `finder.pages` and your pages'. The rest of the frame's are in the package; TypeScript names a key that neither has.
-8. **Register it at ward** as a public client with the console's address as its redirect URI, and put `issuer`, `client_id` and `server` in `public/config.json`, which is not in git.
+8. **Register it at ward** as a public client with the console's address as its redirect URI, and put `issuer`, `client_id` and `server`, and a [`look_domain`](#one-look-in-all-of-a-deployments-consoles) if there is one, in `public/config.json`, which is not in git.
 9. **Check it**: `pnpm lint`, `pnpm test` and `pnpm build`; then every page in both languages and schemes at 1440, 1024 and 390 pixels, under the CSP of `deploy/nginx.conf.template`, with an API that fails, that is slow and that has nothing.
 
 The colors come with the package: blue, unless the user picks another. A chart's own colors go in the console's `styles.css`, as weir's do.

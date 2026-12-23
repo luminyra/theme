@@ -1,13 +1,10 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 
-import { type Accent, defaultAccent, readAccent } from "./lib/accent";
-import { keepScheme, openLook, pickedScheme, read, type Scheme } from "./lib/look";
+import { type Accent, defaultAccent, readCustom } from "./lib/accent";
+import { keepAccent, keepScheme, onLook, openLook, pickedAccent, pickedScheme, type Scheme } from "./lib/look";
 
 export type Theme = Scheme;
-
-const hex = /^#[0-9a-f]{6}$/i;
-export const defaultCustom = "#6366f1";
 
 interface ThemeState {
   theme: Theme;
@@ -32,25 +29,11 @@ function apply(theme: Theme) {
 
 // applyAccent sets data-accent on <html> (none for the default) and the
 // custom color as a CSS variable through the DOM, which the CSP allows.
-function applyAccent(accent: Accent, custom: string) {
+function applyAccent({ accent, custom }: { accent: Accent; custom: string }) {
   const root = document.documentElement;
   if (accent === defaultAccent) delete root.dataset.accent;
   else root.dataset.accent = accent;
   root.style.setProperty("--accent-custom", custom);
-}
-
-// The color picked is kept in the browser under the product's name, as the
-// scheme is (lib/look).
-const accentKey = (name: string) => `${name}.theme-color`;
-const customKey = (name: string) => `${name}.accent.custom`;
-
-function savedAccent(name: string): Accent {
-  return readAccent(read(accentKey(name)));
-}
-
-function savedCustom(name: string): string {
-  const c = read(customKey(name));
-  return c && hex.test(c) ? c : defaultCustom;
 }
 
 // startTheme applies the picked scheme and color. A console calls it as its
@@ -60,7 +43,7 @@ function savedCustom(name: string): string {
 export function startTheme(name: string) {
   openLook(name);
   apply(pickedScheme() ?? "system");
-  applyAccent(savedAccent(name), savedCustom(name));
+  applyAccent(pickedAccent());
 }
 
 function isDark(theme: Theme): boolean {
@@ -71,31 +54,33 @@ function isDark(theme: Theme): boolean {
 // change of scheme or color fades from the old look to the new (console.css
 // times it). Browsers without view transitions, and systems that ask for
 // reduced motion, switch at once.
-export function ThemeProvider({ name, children }: { name: string; children: ReactNode }) {
+export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setState] = useState<Theme>(() => pickedScheme() ?? "system");
-  const [accent, setAccentState] = useState<Accent>(() => savedAccent(name));
-  const [custom, setCustomState] = useState(() => savedCustom(name));
-  useEffect(() => {
-    applyAccent(accent, custom);
-    localStorage.setItem(accentKey(name), accent);
-    localStorage.setItem(customKey(name), custom);
-  }, [name, accent, custom]);
-  const setAccent = useCallback(
-    (next: Accent) =>
-      fade(() => {
-        setAccentState(next);
-        applyAccent(next, savedCustom(name));
-      }),
-    [name],
-  );
-  const setCustom = useCallback((color: string) => {
-    if (!hex.test(color)) return;
-    setCustomState(color);
-    setAccentState("custom");
+  const [color, setColor] = useState(pickedAccent);
+  useEffect(() => applyAccent(color), [color]);
+  const setAccent = useCallback((accent: Accent) => {
+    keepAccent(accent, accent === "custom" ? pickedAccent().custom : undefined);
+    fade(() => {
+      setColor(pickedAccent());
+      applyAccent(pickedAccent());
+    });
+  }, []);
+  const setCustom = useCallback((custom: string) => {
+    if (!readCustom(custom)) return;
+    keepAccent("custom", custom);
+    setColor({ accent: "custom", custom });
   }, []);
   useEffect(() => {
     apply(theme);
   }, [theme]);
+  useEffect(() => onLook(() => {
+    setState(pickedScheme() ?? "system");
+    // The same color is the same state: nothing is drawn again for it.
+    setColor((now) => {
+      const next = pickedAccent();
+      return next.accent === now.accent && next.custom === now.custom ? now : next;
+    });
+  }), []);
   const setTheme = useCallback(
     (next: Theme) => {
       keepScheme(next);
@@ -110,7 +95,7 @@ export function ThemeProvider({ name, children }: { name: string; children: Reac
     },
     [theme],
   );
-  return <ThemeContext value={{ theme, setTheme, accent, setAccent, custom, setCustom }}>{children}</ThemeContext>;
+  return <ThemeContext value={{ theme, setTheme, ...color, setAccent, setCustom }}>{children}</ThemeContext>;
 }
 
 // fade plays change as a view transition.

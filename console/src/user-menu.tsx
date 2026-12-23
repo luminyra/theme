@@ -1,31 +1,9 @@
-import { ChevronDown, Languages, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AccentPicker } from "./accent-picker";
-import { type Language, languages, pickLanguage } from "./lib/i18n";
 import { MemberAvatar } from "./member-avatar";
-import { type Theme, useTheme } from "./theme-provider";
-import { Button } from "./ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
-
-// SchemeToggle flips between light and dark from the header; the user menu still offers following the system.
-export function SchemeToggle() {
-  const { t } = useTranslation();
-  const { theme, setTheme } = useTheme();
-  const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="relative overflow-hidden rounded-full text-muted-foreground"
-      aria-label={dark ? t("nav.light") : t("nav.dark")}
-      onClick={() => setTheme(dark ? "light" : "dark")}
-    >
-      {dark ? <Sun /> : <Moon />}
-    </Button>
-  );
-}
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 
 // Who is the person signed in, as the user menu shows them.
 export interface Who {
@@ -38,24 +16,18 @@ export interface Who {
 }
 
 // UserMenu is the top bar's menu of whoever signed in: their name, the
-// console's own items, the language, the look and signing out.
+// console's own items and signing out. The look is beside it, in LookMenus.
 export function UserMenu({ who, children, onSignOut }: { who: Who; children?: ReactNode; onSignOut: () => void }) {
-  const { t, i18n } = useTranslation();
-  const { theme, setTheme } = useTheme();
-  const schemes: [Theme, string, typeof Sun][] = [
-    ["system", t("nav.system"), Monitor],
-    ["light", t("nav.light"), Sun],
-    ["dark", t("nav.dark"), Moon],
-  ];
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-0.5 pr-1 pl-0.5 text-foreground outline-ring md:hover:opacity-90 focus-visible:outline-2">
+      <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full p-0.5 sm:pr-1 text-foreground outline-ring md:hover:opacity-90 focus-visible:outline-2">
         <MemberAvatar name={who.name} src={who.avatar} className="size-8" />
         <span className="hidden max-w-40 text-left text-sm leading-tight sm:grid">
           <span className="truncate font-medium">{who.name}</span>
           <span className="truncate text-xs font-normal text-muted-foreground">{who.line}</span>
         </span>
-        <ChevronDown className="size-4 text-muted-foreground" />
+        <ChevronDown className="hidden size-4 text-muted-foreground sm:block" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-60 rounded-2xl p-3" side="bottom" align="end" sideOffset={14}>
         <DropdownMenuGroup>
@@ -69,38 +41,6 @@ export function UserMenu({ who, children, onSignOut }: { who: Who; children?: Re
             </span>
           </DropdownMenuLabel>
           {children}
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("nav.language")}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={i18n.resolvedLanguage} onValueChange={(lng: Language) => pickLanguage(lng)}>
-            {(Object.keys(languages) as Language[]).map((lng) => (
-              <DropdownMenuRadioItem key={lng} value={lng} closeOnClick={false}>
-                <Languages />
-                {languages[lng]}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("nav.appearance")}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={theme}
-            onValueChange={(v: Theme) => setTheme(v)}
-          >
-            {schemes.map(([value, label, Icon]) => (
-              <DropdownMenuRadioItem key={value} value={value} closeOnClick={false}>
-                <Icon />
-                {label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("accent.label")}</DropdownMenuLabel>
-          <AccentPicker menu className="max-w-56 px-2 pt-1 pb-2" />
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={onSignOut}>

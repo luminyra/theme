@@ -43,7 +43,7 @@ export function ConsoleProvider({ product, queryClient, children }: { product: P
     <CSPProvider disableStyleElements>
       <QueryClientProvider client={queryClient}>
         <ProductContext value={product}>
-          <ThemeProvider name={product.name}>
+          <ThemeProvider>
             <MotionProvider>
               <TooltipProvider delay={300}>
                 {children}

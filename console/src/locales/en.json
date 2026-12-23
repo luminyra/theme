@@ -66,7 +66,20 @@
     "failed": "Signing in failed: {{reason}}",
     "hint": "You sign in on the login page of {{host}}.",
     "leaving": "Going to the login page",
-    "submit": "Go to the login page"
+    "submit": "Go to the login page",
+    "errors": {
+      "not_started": "This sign-in was not started in this tab, or has been used already. Sign in again.",
+      "mismatched": "ward's answer does not belong to this sign-in. Sign in again.",
+      "misconfigured": "The issuer in the configuration is not the one ward gives for itself.",
+      "unreachable": "ward could not be reached.",
+      "unanswered": "ward did not answer as expected ({{status}}). Try again later.",
+      "access_denied": "The sign-in was cancelled or not allowed.",
+      "login_required": "You are not signed in at ward.",
+      "temporarily_unavailable": "There were too many attempts. Try again later.",
+      "server_error": "Something went wrong at ward. Try again later.",
+      "invalid_grant": "This sign-in has expired. Sign in again.",
+      "refused": "ward refused the request ({{code}})."
+    }
   },
   "nav": {
     "appearance": "Appearance",

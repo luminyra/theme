@@ -29,8 +29,8 @@ export function EntryPage({ title, hint, detail, error, pitch, children }: { tit
           {pitch && <p className="max-w-sm text-center text-sm text-pretty text-muted-foreground max-md:hidden">{pitch}</p>}
         </div>
       </main>
-      <div className="row-start-1 -mr-1.5 flex h-16 items-center justify-end md:-mr-6">
-        <LookMenus />
+      <div className="row-start-1 -mr-2 flex h-14 items-center justify-end md:-mr-6 md:h-16">
+        <LookMenus plain />
       </div>
       {/* As high as the menus, so that the card stands in the middle. */}
       <div className="h-6 md:h-16" />

@@ -1,62 +1,69 @@
-import { ChevronDown, Languages, Monitor, Moon, Sun } from "lucide-react";
+import { Languages, Monitor, Moon, Palette, Sun } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { AccentPicker } from "./accent-picker";
 import { type Language, languages, pickLanguage } from "./lib/i18n";
 import type { Scheme } from "./lib/look";
 import { useTheme } from "./theme-provider";
 import { Button } from "./ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
-const icons = { system: Monitor, light: Sun, dark: Moon };
-
-// LookMenus are the language and the scheme, for a page that has no top bar:
-// the same two menus, in the same corner, as on ward's login page.
-export function LookMenus() {
+// LookMenus are the language, the theme color and the scheme, buttons alike in
+// the top bar of a console. Each opens its menu, with the pick that holds
+// marked. A page before the console has the two that ward's login page has:
+// plain leaves the color out.
+export function LookMenus({ plain = false }: { plain?: boolean }) {
   const { t, i18n } = useTranslation();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, accent } = useTheme();
   const language = i18n.resolvedLanguage as Language;
-  const Icon = icons[theme];
-  const schemes: [Scheme, string][] = [
-    ["system", t("nav.system")],
-    ["light", t("nav.light")],
-    ["dark", t("nav.dark")],
-  ];
+  const schemes = { system: [t("nav.system"), Monitor], light: [t("nav.light"), Sun], dark: [t("nav.dark"), Moon] } as const;
+  const [scheme, Icon] = schemes[theme];
   return (
-    <div className="flex items-center gap-1">
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" className="gap-1.5 px-2.5 font-normal text-muted-foreground" aria-label={`${t("nav.language")}: ${languages[language]}`} />}>
-          <Languages />
-          {languages[language]}
-          <ChevronDown className="size-3.5!" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto min-w-36">
-          <DropdownMenuRadioGroup value={language} onValueChange={(l: Language) => pickLanguage(l)}>
-            {(Object.keys(languages) as Language[]).map((l) => (
-              <DropdownMenuRadioItem key={l} value={l} lang={l === "zh" ? "zh-CN" : l} closeOnClick>
-                {languages[l]}
+    <div className="flex items-center sm:gap-1">
+      <LookMenu label={`${t("nav.language")}: ${languages[language]}`} icon={<Languages />}>
+        <DropdownMenuRadioGroup value={language} onValueChange={pickLanguage}>
+          {(Object.keys(languages) as Language[]).map((l) => (
+            // Each in its own words, for whoever does not read the page's.
+            <DropdownMenuRadioItem key={l} value={l} lang={l === "zh" ? "zh-CN" : l} closeOnClick>
+              {languages[l]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </LookMenu>
+      {!plain && (
+        <LookMenu label={`${t("accent.label")}: ${t(`accent.names.${accent}`)}`} icon={<Palette />}>
+          <AccentPicker menu className="max-w-44 p-2" />
+        </LookMenu>
+      )}
+      <LookMenu label={`${t("nav.appearance")}: ${scheme}`} icon={<Icon />}>
+        <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+          {(Object.keys(schemes) as Scheme[]).map((s) => {
+            const [name, Mark] = schemes[s];
+            return (
+              <DropdownMenuRadioItem key={s} value={s} closeOnClick>
+                <Mark />
+                {name}
               </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={`${t("nav.appearance")}: ${schemes.find(([s]) => s === theme)?.[1]}`} />}>
-          <Icon />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto min-w-40">
-          <DropdownMenuRadioGroup value={theme} onValueChange={(s: Scheme) => setTheme(s)}>
-            {schemes.map(([s, label]) => {
-              const Mark = icons[s];
-              return (
-                <DropdownMenuRadioItem key={s} value={s} closeOnClick>
-                  <Mark />
-                  {label}
-                </DropdownMenuRadioItem>
-              );
-            })}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            );
+          })}
+        </DropdownMenuRadioGroup>
+      </LookMenu>
     </div>
+  );
+}
+
+function LookMenu({ label, icon, children }: { label: string; icon: ReactNode; children: ReactNode }) {
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger render={<DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full text-muted-foreground" aria-label={label} />} />}>{icon}</TooltipTrigger>
+        <TooltipContent side="bottom">{label}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" className="w-auto min-w-36">
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

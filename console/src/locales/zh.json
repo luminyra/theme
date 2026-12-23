@@ -66,7 +66,20 @@
     "failed": "登录失败：{{reason}}",
     "hint": "登录在 {{host}} 的登录页进行。",
     "leaving": "正在前往登录页",
-    "submit": "去登录"
+    "submit": "去登录",
+    "errors": {
+      "not_started": "这次登录不是在这个标签页开始的，或已经用过，请重新登录。",
+      "mismatched": "ward 的答复与这次登录不符，请重新登录。",
+      "misconfigured": "配置里的 ward 地址与 ward 自己给出的不一致。",
+      "unreachable": "无法连接 ward。",
+      "unanswered": "ward 没有正常响应（{{status}}），请稍后再试。",
+      "access_denied": "登录已取消或不被允许。",
+      "login_required": "还没有在 ward 登录。",
+      "temporarily_unavailable": "尝试次数过多，请稍后再试。",
+      "server_error": "ward 出错了，请稍后再试。",
+      "invalid_grant": "这次登录已过期，请重新登录。",
+      "refused": "ward 拒绝了这次请求（{{code}}）。"
+    }
   },
   "nav": {
     "appearance": "外观",

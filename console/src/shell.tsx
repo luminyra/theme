@@ -3,11 +3,11 @@ import { Search } from "lucide-react";
 import { type ComponentType, type ReactNode, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { LookMenus } from "./look-menus";
 import { Brand } from "./sidebar";
 import { Button } from "./ui/button";
 import { Kbd } from "./ui/kbd";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "./ui/sidebar";
-import { SchemeToggle } from "./user-menu";
 
 // CommandMenuProps are those of a console's command menu, which the shell
 // opens.
@@ -22,9 +22,9 @@ function sidebarOpen(): boolean {
 }
 
 // Shell is a signed-in console: its sidebar, and beside it, past a hairline,
-// the top bar and the page, whose blocks rise in turn as the route changes
-// (.page-enter in styles.css). menu is the command menu, best loaded lazily,
-// and user the UserMenu.
+// the top bar, with the look, and the page, whose blocks rise in turn as the
+// route changes (.page-enter in styles.css). menu is the command menu, best
+// loaded lazily, and user the UserMenu.
 export function Shell({ sidebar, menu, user, children }: { sidebar: ReactNode; menu: ComponentType<CommandMenuProps>; user: ReactNode; children: ReactNode }) {
   const pathname = useLocation({ select: (l) => l.pathname });
   return (
@@ -32,14 +32,15 @@ export function Shell({ sidebar, menu, user, children }: { sidebar: ReactNode; m
       {sidebar}
       <SidebarInset className="min-w-0">
         <div className="flex flex-1 flex-col bg-background">
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-sidebar/95 px-3 backdrop-blur-sm sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-sidebar/95 px-3 backdrop-blur-sm sm:gap-3 sm:px-6 lg:px-8">
             <SidebarTrigger variant="ghost" className="-ml-2 size-9 rounded-lg text-muted-foreground" />
-            <div className="md:hidden">
+            {/* The narrowest phones have room for the mark alone. */}
+            <div className="md:hidden max-[22rem]:[&_a>span]:hidden">
               <Brand />
             </div>
             <Finder menu={menu} />
-            <div className="flex items-center gap-2 sm:ml-auto sm:gap-3">
-              <SchemeToggle />
+            <div className="flex items-center gap-1 sm:ml-auto sm:gap-3">
+              <LookMenus />
               {user}
             </div>
           </header>

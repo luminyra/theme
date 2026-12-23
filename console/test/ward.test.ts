@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { beforeEach, test } from "node:test";
 
+import i18next from "i18next";
+
+import { SignInError } from "../src/lib/sign-in-error.ts";
 import { createWard, SessionOver } from "../src/lib/ward.ts";
+import en from "../src/locales/en.json" with { type: "json" };
+import zh from "../src/locales/zh.json" with { type: "json" };
+
+await i18next.init({ lng: "en", resources: { en: { translation: en }, zh: { translation: zh } } });
 
 // A tab: its storage, its address and a ward that answers it.
 const issuer = "https://ward.example.com";
@@ -115,4 +122,35 @@ test("a refresh that ends after signing out keeps nothing", async () => {
 test("consoles at one origin keep their sessions apart", () => {
   session(900);
   assert.equal(createWard({ pending: "y.oidc", session: "y.session" }).signedIn(), false);
+});
+
+test("a sign-in that fails says why in the language of the page", async () => {
+  const ward = make();
+  const why = async (cb: Parameters<typeof ward.finish>[0] | null, code = "c") => {
+    await ward.signIn(provider);
+    const state = new URL(went).searchParams.get("state")!;
+    return ward.finish(cb ?? { code, state }).then(() => assert.fail("signed in"), (e: Error) => e);
+  };
+  const cancelled = async (error: string) => {
+    await ward.signIn(provider);
+    const state = new URL(went).searchParams.get("state")!;
+    return ward.finish({ error, description: "In English.", state }).then(() => assert.fail("signed in"), (e: Error) => e);
+  };
+  const denied = await cancelled("access_denied");
+  assert.ok(denied instanceof SignInError);
+  assert.equal(denied.cause, "In English.");
+  const errors = [denied, await cancelled("invalid_request"), await why({ error: "access_denied", state: "other" }), await why(null)];
+  answer = () => ({ status: 400, json: { error: "invalid_grant", error_description: "In English." } });
+  errors.push(await why(null));
+  answer = () => ({ status: 502, json: {} });
+  errors.push(await why(null));
+  assert.deepEqual(errors.map((e) => (e as SignInError).code), ["access_denied", "invalid_request", "not_started", "mismatched", "invalid_grant", "unanswered"]);
+  assert.match(errors[1].message, /invalid_request/);
+  assert.match(errors[5].message, /502/);
+  await i18next.changeLanguage("zh");
+  try {
+    for (const e of errors) assert.match(e.message, /^[^A-Za-z]*(ward)?[^A-Za-z]*(（invalid_request）。|（502），请稍后再试。)?[^A-Za-z]*$/, e.message);
+  } finally {
+    await i18next.changeLanguage("en");
+  }
 });

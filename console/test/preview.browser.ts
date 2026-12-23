@@ -22,7 +22,8 @@ const looks = [
 let browser: Browser;
 let site: Awaited<ReturnType<typeof serve>>;
 before(async () => {
-  [browser, site] = await Promise.all([chromium.launch(), serve()]);
+  // Hosts of one domain, all of them this machine.
+  [browser, site] = await Promise.all([chromium.launch({ args: ["--host-resolver-rules=MAP *.look.test 127.0.0.1"] }), serve()]);
 });
 after(async () => {
   await browser.close();
@@ -194,6 +195,85 @@ describe("in use", () => {
     await close();
   });
 
+  test("the language, the color and the scheme are three buttons alike in the top bar, on a phone too, and not in the user menu", async () => {
+    for (const [look, width] of [[desktop, 0], [phone, 390], [phone, 360], [phone, 320]] as const) {
+      const { page, problems, close } = await open("forms", look);
+      if (width) await page.setViewportSize({ width, height: 844 });
+      const header = page.locator("header");
+      const buttons = [header.getByRole("button", { name: /^(Language: English|语言: 中文)$/ }), header.getByRole("button", { name: /^(Theme color: Blue \(default\)|主题色: 蓝（默认）)$/ }), header.getByRole("button", { name: /^(Appearance: System|外观: 跟随系统)$/ })];
+      const [a, b, c] = (await Promise.all(buttons.map((x) => x.boundingBox()))).map((box) => box!);
+      assert.deepEqual([[b.y, b.width, b.height], [c.y, c.width, c.height]], [[a.y, a.width, a.height], [a.y, a.width, a.height]]);
+      assert.equal(b.x - a.x, c.x - b.x);
+      assert.ok(b.x >= a.x + a.width && b.x - a.x - a.width <= 4);
+      assert.ok(await header.getByText("console", { exact: true }).isVisible() || !width || width < 352, "the console's name stands there on a phone");
+      // One row: everything in the bar is inside it, and on the page.
+      const bar = await header.evaluate((e) => ({ height: e.getBoundingClientRect().height, over: e.scrollWidth - e.clientWidth, out: [...e.querySelectorAll("button, a")].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.left < 0 || r.right > innerWidth || r.bottom > e.getBoundingClientRect().bottom); }).length }));
+      assert.deepEqual(bar, { height: 56, over: 0, out: 0 });
+      await header.getByRole("button", { name: /Ada Example/ }).or(header.locator("[aria-haspopup=menu]").last()).last().click();
+      await page.getByRole("menu").waitFor();
+      assert.equal(await page.getByRole("menu").getByRole("menuitemradio", { name: /./ }).count(), 0);
+      await page.keyboard.press("Escape");
+      assert.deepEqual(problems, []);
+      await close();
+    }
+  });
+
+  test("the language changes from the top bar by the keyboard, at once and for good", async () => {
+    const { page, problems, close } = await open("forms", desktop);
+    const button = page.locator("header").getByRole("button", { name: "Language: English" });
+    await button.focus();
+    await page.getByText("Language: English").waitFor();
+    await page.keyboard.press("Enter");
+    const menu = page.getByRole("menu");
+    await menu.waitFor();
+    assert.deepEqual(await menu.getByRole("menuitemradio").allInnerTexts(), ["English", "中文"]);
+    assert.equal(await menu.getByRole("menuitemradio", { checked: true }).innerText(), "English");
+    assert.deepEqual(await audit(page), []);
+    await page.keyboard.press("ArrowDown");
+    await page.waitForFunction(() => document.activeElement?.textContent?.includes("中文") || document.querySelector("[role=menuitemradio][data-highlighted]")?.textContent?.includes("中文"));
+    await page.keyboard.press("Enter");
+    await page.getByRole("heading", { level: 1, name: "表单和对话框" }).waitFor();
+    await menu.waitFor({ state: "hidden" });
+    await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "语言: 中文");
+    await page.reload();
+    await page.getByRole("heading", { level: 1, name: "表单和对话框" }).waitFor();
+    assert.deepEqual(problems, []);
+    await close();
+  });
+
+  test("the theme color changes from the top bar by the keyboard, one's own too, and stays", async () => {
+    const { page, problems, close } = await open("forms", desktop);
+    const accent = () => page.evaluate(() => [document.documentElement.dataset.accent ?? "", document.documentElement.style.getPropertyValue("--accent-custom")]);
+    await page.locator("header").getByRole("button", { name: "Theme color: Blue (default)" }).focus();
+    await page.keyboard.press("Enter");
+    const menu = page.getByRole("menu");
+    await menu.waitFor();
+    assert.equal(await menu.getByRole("menuitemradio").count(), 9);
+    assert.deepEqual(await audit(page), []);
+    const on = (name: string) => page.waitForFunction((n) => document.activeElement?.getAttribute("aria-label") === n, name);
+    await on("Blue (default)");
+    await page.keyboard.press("ArrowDown");
+    await on("Butter");
+    await page.keyboard.press("ArrowDown");
+    await on("Violet");
+    await page.keyboard.press("Enter");
+    await menu.waitFor({ state: "hidden" });
+    await on("Theme color: Violet");
+    assert.equal((await accent())[0], "violet");
+    await page.keyboard.press("Enter");
+    await menu.waitFor();
+    await menu.locator("input[type=color]").fill("#7c3aed");
+    assert.deepEqual(await accent(), ["custom", "#7c3aed"]);
+    assert.ok(await menu.isVisible());
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await page.getByRole("button", { name: "Theme color: Custom color…" }).waitFor();
+    assert.deepEqual(await accent(), ["custom", "#7c3aed"]);
+    assert.deepEqual(await audit(page), []);
+    assert.deepEqual(problems, []);
+    await close();
+  });
+
   test("the page before the console offers the language and the scheme, by the keyboard, and keeps them", async () => {
     const { page, close } = await open("sign-in", desktop);
     const language = page.getByRole("button", { name: "Language: English" });
@@ -217,10 +297,14 @@ describe("in use", () => {
 
   test("on the way back from ward the console looks as its login page did, from the first", async () => {
     const context = await browser.newContext({ locale: "en-US", colorScheme: "light" });
-    const page = await context.newPage();
-    await page.goto(`${site.url}?code=c&state=s&ui_locales=zh-CN&ui_theme=dark#/sign-in`);
-    await page.locator("h1").waitFor();
-    assert.deepEqual(await page.evaluate(() => [document.documentElement.lang, document.documentElement.className]), ["zh-CN", "dark"]);
+    // Only when it is the answer to what this tab asked: an address alone changes nothing.
+    for (const [asked, look] of [["", ["en", ""]], ["other", ["en", ""]], ["s", ["zh-CN", "dark"]]] as const) {
+      const page = await context.newPage();
+      if (asked) await page.addInitScript((state) => sessionStorage.setItem("console.look-asked", JSON.stringify({ state })), asked);
+      await page.goto(`${site.url}?code=c&state=s&ui_locales=zh-CN&ui_theme=dark#/sign-in`);
+      await page.locator("h1").waitFor();
+      assert.deepEqual(await page.evaluate(() => [document.documentElement.lang, document.documentElement.className]), look);
+    }
     await context.close();
   });
 
@@ -274,7 +358,7 @@ describe("motion", () => {
     "a menu": async (page) => { await page.getByRole("button", { name: /Ada Example/ }).first().click(); await page.getByRole("menu").waitFor(); await page.waitForTimeout(250); await page.keyboard.press("Escape"); },
     "the sidebar": (page) => page.locator("[data-slot=sidebar-trigger]").click(),
     "a list that comes and one that is left": async (page) => { await page.getByRole("link", { name: "States" }).first().click(); await page.waitForTimeout(300); await page.getByRole("link", { name: "Lists" }).first().click(); },
-    "the scheme": (page) => page.locator("header").getByRole("button", { name: /dark/i }).click(),
+    "the scheme": async (page) => { await page.locator("header").getByRole("button", { name: /^Appearance/ }).click(); await page.getByRole("menuitemradio", { name: "Dark" }).click(); },
   };
   for (const [name, act] of Object.entries(acts)) {
     test(`${name} moves only by transform and opacity, for 200 ms at most, and not at all when asked`, async () => {
@@ -285,4 +369,100 @@ describe("motion", () => {
       for (const { name, ms } of await play("reduce", act)) assert.ok(ms <= 1, `${name} takes ${ms} ms though asked not to`);
     });
   }
+});
+
+describe("consoles that share a look", () => {
+  const at = (name: string, path = "", domain = "look.test") => `${site.url.replace("127.0.0.1", `${name}.look.test`)}?look_domain=${domain}#/${path}`;
+  const pickIn = async (page: Page, language: RegExp, scheme: RegExp) => {
+    await page.getByRole("button", { name: /^(Language|语言)/ }).click();
+    await page.getByRole("menuitemradio", { name: language }).click();
+    await page.getByRole("button", { name: /^(Appearance|外观)/ }).click();
+    await page.getByRole("menuitemradio", { name: scheme }).click();
+  };
+  const looks = (page: Page) => page.evaluate(() => `${document.documentElement.lang} ${document.documentElement.className}`.trim());
+  const becomes = (page: Page, look: string) => page.waitForFunction((l) => `${document.documentElement.lang} ${document.documentElement.className}`.trim() === l, look);
+  // What each frame of a page showed: the color of the page, and its words.
+  const frames = () => {
+    const seen = new Set<string>();
+    Object.assign(window, { seen });
+    const look = () => {
+      if (document.body) seen.add(`${getComputedStyle(document.body).backgroundColor} ${document.querySelector("h1")?.textContent ?? ""}`);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  };
+  const shown = (page: Page) => page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
+
+  test("the next console opens in what was picked in the first, without a frame of another look", async () => {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const context = await browser.newContext({ viewport, locale: "en-US", colorScheme: "light", reducedMotion: "reduce" });
+      const a = await context.newPage();
+      await a.goto(at("a", "sign-in"));
+      await pickIn(a, /中文/, /深色|Dark/);
+      await becomes(a, "zh-CN dark");
+      const b = await context.newPage();
+      await b.addInitScript(frames);
+      // A slow line, on which the browser would have time to paint the empty page.
+      await b.route(/\.js$/, async (route) => { await new Promise((done) => setTimeout(done, 150)); await route.continue(); });
+      await b.goto(at("b", "forms"));
+      await b.getByRole("heading", { level: 1, name: "表单和对话框" }).waitFor();
+      await b.waitForTimeout(300);
+      assert.equal(await looks(b), "zh-CN dark");
+      const seen = await shown(b);
+      assert.equal(new Set(seen.map((s) => s.slice(0, s.indexOf(")")))).size, 1, seen.join("\n"));
+      assert.deepEqual(seen.map((s) => s.slice(s.indexOf(")") + 2)).filter((s) => /[a-z]/i.test(s)), []);
+      await context.close();
+    }
+  });
+
+  test("a console that was open follows when it is looked at again, and keeps what was typed", async () => {
+    const context = await browser.newContext({ locale: "en-US", colorScheme: "light", reducedMotion: "reduce" });
+    const [a, b] = [await context.newPage(), await context.newPage()];
+    await Promise.all([a.goto(at("a", "sign-in")), b.goto(at("b", "forms"))]);
+    await b.getByRole("button", { name: "Add item" }).click();
+    await b.getByRole("dialog").getByLabel("Name").fill("willow");
+    await a.waitForTimeout(200);
+    await pickIn(a, /中文/, /深色|Dark/);
+    assert.equal(await looks(b), "en");
+    await b.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await becomes(b, "zh-CN dark");
+    const dialog = b.getByRole("dialog", { name: "添加条目" });
+    assert.equal(await dialog.getByLabel("名称").inputValue(), "willow");
+    assert.deepEqual(await audit(b), []);
+    // The color as well, whose button only the console has.
+    await a.goto(at("a", "forms"));
+    await a.getByRole("button", { name: /^主题色/ }).click();
+    await a.getByRole("menuitemradio", { name: "紫罗兰" }).click();
+    await b.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await b.waitForFunction(() => document.documentElement.dataset.accent === "violet");
+    assert.equal(await dialog.getByLabel("名称").inputValue(), "willow");
+    await a.goto(at("a", "sign-in"));
+    // And back.
+    await b.keyboard.press("Escape");
+    await b.goto(at("b", "sign-in"));
+    await pickIn(b, /English/, /浅色|Light/);
+    await a.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await becomes(a, "en light");
+    await context.close();
+  });
+
+  test("a console without a look_domain, or with another's, keeps its own", async () => {
+    const context = await browser.newContext({ locale: "en-US", colorScheme: "light", reducedMotion: "reduce" });
+    const a = await context.newPage();
+    for (const domain of ["", "example.com"]) {
+      await a.goto(at("a", "sign-in", domain));
+      await a.waitForTimeout(200);
+      await pickIn(a, /中文/, /深色|Dark/);
+      await becomes(a, "zh-CN dark");
+      assert.deepEqual(await context.cookies(), []);
+      await a.reload();
+      await becomes(a, "zh-CN dark");
+      const b = await context.newPage();
+      await b.goto(at("b", "forms", domain));
+      await b.locator("h1").first().waitFor();
+      assert.equal(await looks(b), "en");
+      await b.close();
+    }
+    await context.close();
+  });
 });

@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { accents, defaultAccent, readAccent } from "../src/lib/accent.ts";
+import { accents, defaultAccent, knownAccent, readCustom } from "../src/lib/accent.ts";
 
 test("a picked color is kept", () => {
-  assert.equal(readAccent(null), "blue");
-  assert.equal(readAccent("violet"), "violet");
-  assert.equal(readAccent("nonsense"), "blue");
+  assert.equal(defaultAccent, "blue");
+  assert.deepEqual([null, "violet", "nonsense", "toString"].map(knownAccent), [false, true, false, false]);
+  assert.deepEqual(["#12ab9F", "#12ab9", "12ab9f", "#12ab9f;", "red", "", null].map(readCustom), ["#12ab9F", ...Array(6).fill(undefined)]);
 });
 
 test("every color but the default is a preset of styles.css with a swatch", () => {
