@@ -20,6 +20,7 @@ It ships TypeScript source, which the console's Vite compiles. What it needs, fr
 | The overview | `overview`: `Counts`, `Todos`, `Picture` and their columns |
 | Charts and flows | `charts/metric`, `charts/sparkline`, `charts/time-chart`, `charts/donut`, `charts/bar-list`, `charts/state-bar`, `flow-graph`, `flow-empty`, `entity-icon`, `lib/chart-colors`: see [Charts and flows](#charts-and-flows) |
 | Lists | `data-table/*`, `filters`, `lib/use-filters` (filters in the page's address), `cells`, `row-menu`, `tags`, `when` |
+| Apps | `app-mark` and `lib/apps`: see [Apps and their icons](#apps-and-their-icons) |
 | Detail pages | `detail-header`, `section`, `facts` |
 | Forms and dialogs | `form-dialog`, `form-section`, `form-field`, `confirm-dialog`, `secret-dialog`, `select-dropdown`, `combobox-dropdown`, `check-list`, `tag-input`, `date-picker`, `segmented`, `accent-picker` |
 | States | `error-alert`, `empty-state`, `booting`, `ui/skeleton` |
@@ -45,6 +46,22 @@ The first of these decides: what was just picked on the page, the cookies, what 
 ## A color for each console
 
 Each console has a theme color of its own, in `lib/products`, so that one sees which it is: ward blue, weir teal, quay violet, mast orange, coffer graphite, bell pink and till green. It holds until the user picks a color, which then holds in all consoles that share a look; "The console's own" goes back. The color of a state never follows it: `ok`, `warn`, `bad` and `info` are the same everywhere.
+
+## Apps and their icons
+
+An app's name and icon are set in one place, its settings at [ward](https://github.com/luminyra/ward), and shown by `AppMark` wherever a console names the app:
+
+```tsx
+const apps = useAppProfiles(session.config.issuer, ids); // from lib/apps
+const app = apps.get(id);
+<AppMark id={id} name={app?.name ?? id} icon={app?.icon_url} size="sm" beside />
+```
+
+- Without an icon, while it is on its way and when it cannot be had, the letters of the name stand there on a tint, in a box of the same size. The tint is by the ID; pass `tint` where a console gives tints in an order of its own.
+- Sizes are `xs` (20 pixels), `sm` (28), `md` (40) and `lg` (48, the head of a detail page). The browser picks the image for its screen from those of 64, 128 and 256 pixels that ward has.
+- The mark is an image with the app's name. Pass `beside` where the name is written next to it.
+- `useAppProfiles` asks ward from the browser, up to 50 apps in a request, without the session. What it hears holds for a minute, and is read again when a page opens or the window is looked at after that. While ward is out of reach it is an empty map: no error, no toast, and nothing that a form waits for. IDs that are not as ward makes them, lowercase UUIDs, are not asked about.
+- The console's `Content-Security-Policy` needs ward's origin in `img-src`, beside `connect-src`, where it is for signing in.
 
 ## Charts and flows
 

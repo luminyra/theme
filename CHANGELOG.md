@@ -9,6 +9,7 @@
 - `look_domain` in a console's `config.json`: the consoles below that domain, and a ward with the same `look_domain`, [share the language, the scheme and the theme color](console/README.md#one-look-in-all-of-a-deployments-consoles). A sign-in that fails says why in the language of the page.
 - [Charts and flows](console/README.md#charts-and-flows) in `@luminyra/console`: figures with their trend, charts by the day, shares, rankings, states, and `FlowGraph`, which draws what leads where, with a search, a table beside it and the keyboard; an icon for each kind of thing, and a palette of six in `console.css`.
 - `filters` and `lib/use-filters` in `@luminyra/console`: the row over a list that narrows it, with its filters in the page's address.
+- [`AppMark`](console/README.md#apps-and-their-icons) and `lib/apps` in `@luminyra/console`: an app's icon as it is set at ward, or the letters of its name, in the four sizes that the consoles have. They take the place of a component of each console's own. A console needs ward's origin in `img-src` of its `Content-Security-Policy`.
 - `--lm-info` and `text-info`: the color of what is under way, blue in every theme color.
 
 ### Changed

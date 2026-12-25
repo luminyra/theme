@@ -24,8 +24,9 @@ export function unauthorized(error: unknown): boolean {
 }
 
 // The queries that signing out keeps: the console's configuration, how it
-// signs people in, and the end of a sign-in at ward.
-const lasting = new Set(["config", "sign-in", "ward-callback"]);
+// signs people in, the end of a sign-in at ward, and what ward tells anyone of
+// apps. No change made in a console waits for those either.
+const lasting = new Set(["config", "sign-in", "ward-callback", "ward-apps"]);
 
 export function outlivesSession(key: Key): boolean {
   return lasting.has(String(key[0]));

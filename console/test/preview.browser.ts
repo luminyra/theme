@@ -94,6 +94,30 @@ describe("in use", () => {
     await close();
   });
 
+  test("an app has its letters until its icon is there, and when it is not", async () => {
+    const context = await browser.newContext({ locale: "en-US", reducedMotion: "reduce" });
+    const page = await context.newPage();
+    let send = () => {};
+    const ready = new Promise<void>((done) => (send = done));
+    const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+    await page.route("**/icon.png", async (route) => {
+      await ready;
+      await route.fulfill({ contentType: "image/png", body: image, headers: { "Cache-Control": "max-age=60" } });
+    });
+    await page.goto(`${site.url}?icon=icon.png#/base`, { waitUntil: "commit" });
+    const marks = (kind: string) => page.getByTestId(kind).getByRole("img", { name: "Shop" });
+    const seen = (kind: string) => marks(kind).evaluateAll((all) => all.map((m) => `${m.getAttribute("data-icon")} ${m.textContent} ${m.getBoundingClientRect().width}x${m.getBoundingClientRect().height}`));
+    const letters = (state: string | null) => [48, 40, 28, 20].map((px) => `${state} S ${px}x${px}`);
+    await marks("withIcon").first().waitFor();
+    assert.deepEqual(await seen("withIcon"), letters("missing"));
+    assert.deepEqual(await seen("withoutIcon"), letters(null));
+    send();
+    await page.waitForFunction(() => document.querySelectorAll("[data-icon=shown]").length === 4);
+    assert.deepEqual(await seen("withIcon"), letters("shown").map((x) => x.replace(" S ", "  ")));
+    assert.deepEqual(await seen("lostIcon"), letters("missing"));
+    await context.close();
+  });
+
   test("the form holds on to a missing name, then sends", async () => {
     const { page, close } = await open("lists", desktop);
     await page.getByRole("button", { name: "Add item" }).click();
