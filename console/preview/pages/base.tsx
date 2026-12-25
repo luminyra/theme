@@ -1,4 +1,5 @@
 import { AccentPicker } from "@luminyra/console/accent-picker";
+import { AppMark } from "@luminyra/console/app-mark";
 import { MemberAvatar } from "@luminyra/console/member-avatar";
 import { PageHeader } from "@luminyra/console/page-header";
 import { Row, Section, Settings } from "@luminyra/console/section";
@@ -12,6 +13,12 @@ import { Clip } from "@luminyra/console/when";
 import { useState } from "react";
 import { enUS, zhCN } from "react-day-picker/locale";
 import { useTranslation } from "react-i18next";
+
+// An icon to look at; a test names its own in the address.
+const icon =
+  new URLSearchParams(window.location.search).get("icon") ??
+  `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1f6feb"/><path d="M18 24h28l-3 24H21z M25 24a7 7 0 0 1 14 0" fill="none" stroke="#fff" stroke-width="4"/></svg>')}`;
+const marks = { withIcon: icon, withoutIcon: undefined, lostIcon: "data:image/png;base64,AAAA" };
 
 export function Base() {
   const { t, i18n } = useTranslation();
@@ -44,6 +51,18 @@ export function Base() {
         <Settings>
           <Row title={t("demo.accents")} description={t("demo.settingsHint")}>
             <AccentPicker />
+          </Row>
+          <Row title={t("demo.apps")} description={t("demo.appsHint")}>
+            <div className="flex flex-col gap-3">
+              {(["withIcon", "withoutIcon", "lostIcon"] as const).map((kind) => (
+                <div key={kind} data-testid={kind} className="flex items-center gap-3">
+                  {(["lg", "md", "sm", "xs"] as const).map((size) => (
+                    <AppMark key={size} id="01a2a202-0000-7000-8000-000000000001" name="Shop" icon={marks[kind]} size={size} />
+                  ))}
+                  <span className="text-sm text-muted-foreground">{t(`demo.${kind}`)}</span>
+                </div>
+              ))}
+            </div>
           </Row>
           <Row title={t("demo.avatars")}>
             <div className="flex gap-2">
