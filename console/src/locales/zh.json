@@ -167,6 +167,8 @@
   "filters": {
     "any": "不限",
     "clear": "清除筛选",
-    "more": "筛选"
+    "more": "筛选",
+    "anyOf": "{{name}}：不限",
+    "dates": "日期"
   }
 }

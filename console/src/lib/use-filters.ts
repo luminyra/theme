@@ -11,6 +11,8 @@ export function useFilters<S extends Search>(search: S) {
   const go = (next: Search) => void navigate({ to: ".", search: next as never, replace: true });
   return {
     set: (name: keyof S & string) => (value: string | undefined) => go({ ...search, [name]: value }),
+    // put sets several at once, such as both ends of a range.
+    put: (change: Partial<S>) => go({ ...search, ...change }),
     clear: () => go({}),
     active: Object.values(search).some(Boolean),
     key: JSON.stringify(search),

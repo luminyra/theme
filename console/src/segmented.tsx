@@ -13,11 +13,11 @@ export interface SegmentedItem<T extends string> {
 
 // Segmented picks one of a few views, as TailAdmin's chart tabs: the
 // options on a gray track, the picked one on a white pill that slides to
-// it.
-export function Segmented<T extends string>({ items, value, onChange, label, className }: { items: SegmentedItem<T>[]; value: T | undefined; onChange: (value: T) => void; label: string; className?: string }) {
+// it. The small one is as low as the fields over a list.
+export function Segmented<T extends string>({ items, value, onChange, label, size = "default", className }: { items: SegmentedItem<T>[]; value: T | undefined; onChange: (value: T) => void; label: string; size?: "sm" | "default"; className?: string }) {
   const pill = useId();
   return (
-    <ToggleGroup aria-label={label} value={value ? [value] : []} onValueChange={(v) => v[0] && onChange(v[0] as T)} className={cn("inline-flex h-10 w-fit shrink-0 items-center gap-0.5 rounded-lg bg-muted p-1", className)}>
+    <ToggleGroup aria-label={label} value={value ? [value] : []} onValueChange={(v) => v[0] && onChange(v[0] as T)} className={cn("inline-flex h-10 w-fit shrink-0 items-center gap-0.5 rounded-lg bg-muted p-1", size === "sm" && "h-8 p-0.5", className)}>
       {items.map((item) => {
         const on = item.value === value;
         return (
@@ -27,6 +27,7 @@ export function Segmented<T extends string>({ items, value, onChange, label, cla
             aria-label={item.ariaLabel}
             className={cn(
               "relative h-8 min-w-12 rounded-md px-3 text-sm font-medium whitespace-nowrap tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60",
+              size === "sm" && "h-7 min-w-10 px-2.5",
               on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >

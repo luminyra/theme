@@ -8,7 +8,6 @@
 - `@luminyra/console`, a package of its own in [`console/`](console): the React parts that the consoles share, in the look of `console.css`, with their texts in English and Chinese, the language, the theme color and the scheme as three buttons in the top bar, a preview, and a guide to starting a console. It is installed from git with `&path:/console`. `@luminyra/theme` still ships CSS alone and has no dependencies, and npm does not carry the new package.
 - `look_domain` in a console's `config.json`: the consoles below that domain, and a ward with the same `look_domain`, [share the language, the scheme and the theme color](console/README.md#one-look-in-all-of-a-deployments-consoles). A sign-in that fails says why in the language of the page.
 - [Charts and flows](console/README.md#charts-and-flows) in `@luminyra/console`: figures with their trend, charts by the day, shares, rankings, states, and `FlowGraph`, which draws what leads where, with a search, a table beside it and the keyboard; an icon for each kind of thing, and a palette of six in `console.css`.
-
 - A menu beside the product's name, and the search, [lead from one console to another](console/README.md#from-one-console-to-another) where `config.json` names them in `consoles`.
 - `filters` and `lib/use-filters` in `@luminyra/console`: the row over a list that narrows it, with its filters in the page's address.
 - `--lm-info` and `text-info`: the color of what is under way, blue in every theme color.
@@ -18,6 +17,7 @@
 - Each console has a theme color of its own until the user picks one. A blue picked before without a `look_domain` gives way to it, as it cannot be told from the old default.
 - The crumbs stand in the top bar, and the search at its right. The selected page has a bar at its left, and the icon of a figure a tile.
 - `Sidebar` no longer takes `roomy`: all consoles have the same spacing.
+- `Filters` is one low line, whose filters name themselves; it takes `quick` and `actions`. `Segmented` has a small size, and `Figures` fill their card however many there are.
 
 ## [0.1.0] - 2026-12-19
 

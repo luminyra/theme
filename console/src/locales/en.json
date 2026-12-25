@@ -167,6 +167,8 @@
   "filters": {
     "any": "Any",
     "clear": "Clear",
-    "more": "Filters"
+    "more": "Filters",
+    "anyOf": "{{name}}: any",
+    "dates": "Dates"
   }
 }

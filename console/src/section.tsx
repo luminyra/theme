@@ -120,11 +120,11 @@ export function FigureValue({ value, tone, className }: { value: ReactNode; tone
 
 // Figures is a card of headline numbers side by side, a hairline between
 // them: two to a row where the page is narrow, and all of them, four or
-// three, where each still has room for its number.
+// fewer, where each still has room for its number.
 export function Figures({ children, className, columns = 4 }: { children: ReactNode; className?: string; columns?: 3 | 4 }) {
   return (
     <div className={cn("@container/figures overflow-hidden rounded-xl border", className)}>
-      <div className={cn("grid grid-cols-2 gap-px bg-border [&>:last-child:nth-child(odd)]:col-span-2", columns === 3 ? "@2xl/figures:grid-cols-3 @2xl/figures:[&>:last-child:nth-child(odd)]:col-span-1" : "@min-[52rem]/figures:grid-cols-4 @min-[52rem]/figures:[&>:last-child:nth-child(odd)]:col-span-1")}>{children}</div>
+      <div className={cn("grid grid-cols-2 gap-px bg-border [&>:last-child:nth-child(odd)]:col-span-2", columns === 3 ? "@2xl/figures:grid-cols-3 @2xl/figures:[&>:last-child:nth-child(odd)]:col-span-1" : "@min-[52rem]/figures:auto-cols-fr @min-[52rem]/figures:grid-flow-col @min-[52rem]/figures:grid-cols-none @min-[52rem]/figures:[&>:last-child:nth-child(odd)]:col-span-1")}>{children}</div>
     </div>
   );
 }
