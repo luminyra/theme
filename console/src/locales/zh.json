@@ -11,7 +11,10 @@
       "pink": "粉",
       "teal": "青绿",
       "violet": "紫罗兰",
-      "own": "服务自带（默认）"
+      "own": "服务自带（默认）",
+      "sky": "天蓝",
+      "indigo": "靛蓝",
+      "plum": "梅紫"
     },
     "use": "使用「{{name}}」主题色"
   },
@@ -157,5 +160,12 @@
     "more": "筛选",
     "anyOf": "{{name}}：不限",
     "dates": "日期"
+  },
+  "embed": {
+    "open": "打开",
+    "failed": "{{name}} 没有正常响应：{{reason}}",
+    "refused": "这个账号不能使用 {{name}}。",
+    "unserved": "{{name}} 没有接入这个应用",
+    "unservedHint": "请在页面列表上方换一个应用，或在 {{name}} 的配置里加上它。"
   }
 }

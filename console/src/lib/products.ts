@@ -13,6 +13,11 @@ export const products: Record<string, { accent: OwnAccent }> = {
   coffer: { accent: "graphite" },
   bell: { accent: "pink" },
   till: { accent: "emerald" },
+  crate: { accent: "butter" },
+  murmur: { accent: "plum" },
+  lark: { accent: "sky" },
+  // The console of all of them.
+  bridge: { accent: "indigo" },
 };
 
 // ownAccent is the theme color of a console's own; blue for one not listed.

@@ -1,8 +1,8 @@
-import { CircleAlert, CircleCheck, CircleSlash, Clock, type LucideIcon } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleSlash, Clock, Hourglass, type LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "cn";
 
-export type StateTone = "ok" | "warn" | "bad" | "off";
+export type StateTone = "ok" | "warn" | "bad" | "off" | "info";
 
 export interface StatePart {
   key: string;
@@ -18,6 +18,7 @@ const looks: Record<StateTone, { icon: LucideIcon; color: string; text: string }
   warn: { icon: Clock, color: "var(--warning)", text: "text-warning" },
   bad: { icon: CircleAlert, color: "var(--destructive)", text: "text-destructive" },
   off: { icon: CircleSlash, color: "var(--chart-other)", text: "text-muted-foreground" },
+  info: { icon: Hourglass, color: "var(--info)", text: "text-info" },
 };
 
 // StateBar is how many of some things are in each state: one bar in parts, and

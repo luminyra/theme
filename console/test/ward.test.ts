@@ -5,11 +5,13 @@ import { beforeEach, test } from "node:test";
 import i18next from "i18next";
 
 import { SignInError } from "../src/lib/sign-in-error.ts";
+import { setPageText } from "../src/lib/text.ts";
 import { createWard, SessionOver } from "../src/lib/ward.ts";
 import en from "../src/locales/en.json" with { type: "json" };
 import zh from "../src/locales/zh.json" with { type: "json" };
 
 await i18next.init({ lng: "en", resources: { en: { translation: en }, zh: { translation: zh } } });
+setPageText(i18next);
 
 // A tab: its storage, its address and a ward that answers it.
 const issuer = "https://ward.example.com";
@@ -153,4 +155,19 @@ test("a sign-in that fails says why in the language of the page", async () => {
   } finally {
     await i18next.changeLanguage("en");
   }
+});
+
+test("a callback is known by the sign-in it answers, and a token is renewed when asked", async () => {
+  const [one, two] = [createWard({ pending: "one.oidc", session: "one.session" }), createWard({ pending: "two.oidc", session: "two.session" })];
+  await two.signIn(provider);
+  const state = new URL(went).searchParams.get("state")!;
+  assert.deepEqual([one, two].map((w) => w.expects({ code: "c", state })), [false, true]);
+  assert.equal(two.expects({ code: "c", state: "other" }), false);
+  session(600);
+  const ward = make();
+  assert.deepEqual(ward.claims(), {});
+  await ward.renewed();
+  assert.equal(await ward.bearer(), "new");
+  answer = () => ({ status: 400, json: { error: "invalid_grant" } });
+  await assert.rejects(ward.renewed(), SessionOver);
 });

@@ -3,7 +3,7 @@ import { type ReactNode, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AccentPicker } from "./accent-picker";
-import { languages, pickLanguage } from "./lib/i18n";
+import { languages, loadLanguage, pickLanguage } from "./lib/i18n";
 import { fade } from "./lib/fade";
 import { useTheme } from "./theme-provider";
 import { Button } from "./ui/button";
@@ -31,7 +31,7 @@ export function LookMenus({ plain = false }: { plain?: boolean }) {
   async function switchLanguage() {
     // Load the catalog before taking the outgoing snapshot so the fade
     // captures both languages, even on the first switch to Chinese.
-    await i18n.loadLanguages(nextLanguage);
+    await loadLanguage(nextLanguage);
     fade(() => { void pickLanguage(nextLanguage); });
   }
 

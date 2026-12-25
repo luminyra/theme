@@ -11,7 +11,10 @@
       "pink": "Pink",
       "teal": "Teal",
       "violet": "Violet",
-      "own": "The console's own (default)"
+      "own": "The console's own (default)",
+      "sky": "Sky",
+      "indigo": "Indigo",
+      "plum": "Plum"
     },
     "use": "Use the {{name}} theme color"
   },
@@ -157,5 +160,12 @@
     "more": "Filters",
     "anyOf": "{{name}}: any",
     "dates": "Dates"
+  },
+  "embed": {
+    "open": "Open",
+    "failed": "{{name}} did not answer: {{reason}}",
+    "refused": "This account may not use {{name}}.",
+    "unserved": "{{name}} does not serve this app",
+    "unservedHint": "Pick another app at the top of the list of pages, or add this one to the configuration of {{name}}."
   }
 }

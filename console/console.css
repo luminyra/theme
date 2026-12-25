@@ -175,6 +175,33 @@
     --accent-ink: light-dark(#1d2939, #e4e7ec);
     --accent-ring: light-dark(#667085, #98a2b3);
   }
+  :root[data-accent="sky"],
+  [data-swatch="sky"] {
+    --accent-fill: light-dark(#0369a1, #38bdf8);
+    --accent-hover: light-dark(#075985, #7dd3fc);
+    --accent-on: light-dark(#ffffff, #082f49);
+    --accent-wash: light-dark(#e6f4fc, #12304a);
+    --accent-ink: light-dark(#0369a1, #7dd3fc);
+    --accent-ring: light-dark(#0ea5e9, #38bdf8);
+  }
+  :root[data-accent="indigo"],
+  [data-swatch="indigo"] {
+    --accent-fill: light-dark(#3730a3, #a5b4fc);
+    --accent-hover: light-dark(#312e81, #c7d2fe);
+    --accent-on: light-dark(#ffffff, #1e1b4b);
+    --accent-wash: light-dark(#ecedfb, #26294f);
+    --accent-ink: light-dark(#3730a3, #c7d2fe);
+    --accent-ring: light-dark(#6366f1, #a5b4fc);
+  }
+  :root[data-accent="plum"],
+  [data-swatch="plum"] {
+    --accent-fill: light-dark(#a21caf, #e879f9);
+    --accent-hover: light-dark(#86198f, #f0abfc);
+    --accent-on: light-dark(#ffffff, #3b0764);
+    --accent-wash: light-dark(#fbeefd, #3a1a42);
+    --accent-ink: light-dark(#a21caf, #f0abfc);
+    --accent-ring: light-dark(#d946ef, #e879f9);
+  }
   :root[data-accent="custom"],
   [data-swatch="custom"] {
     --accent-fill: var(--accent-custom, #6366f1);

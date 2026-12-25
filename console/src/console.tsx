@@ -1,7 +1,9 @@
 import { CSPProvider } from "@base-ui/react/csp-provider";
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { i18n } from "i18next";
 import { createContext, type ReactNode, StrictMode, useContext } from "react";
 import { createRoot } from "react-dom/client";
+import { I18nextProvider } from "react-i18next";
 
 import { MotionProvider } from "./motion";
 import { ThemeProvider } from "./theme-provider";
@@ -37,22 +39,41 @@ export function DocumentTitle({ children }: { children: string }) {
   return <title>{`${children} · ${name}`}</title>;
 }
 
-// ConsoleProvider is what every part of this package needs around it.
-export function ConsoleProvider({ product, queryClient, children }: { product: Product; queryClient: QueryClient; children: ReactNode }) {
+// Own is what a console has to itself on the page: its name, its texts and
+// what it has read.
+export interface Own {
+  product: Product;
+  i18n: i18n;
+  queryClient: QueryClient;
+}
+
+// OwnProvider puts a console's own around its parts. An embedded console has
+// one inside the page's ConsoleProvider.
+export function OwnProvider({ product, i18n, queryClient, children }: Own & { children: ReactNode }) {
+  return (
+    <I18nextProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <ProductContext value={product}>{children}</ProductContext>
+      </QueryClientProvider>
+    </I18nextProvider>
+  );
+}
+
+// ConsoleProvider is what every part of this package needs around it, once on
+// a page.
+export function ConsoleProvider({ children, ...own }: Own & { children: ReactNode }) {
   return (
     <CSPProvider disableStyleElements>
-      <QueryClientProvider client={queryClient}>
-        <ProductContext value={product}>
-          <ThemeProvider>
-            <MotionProvider>
-              <TooltipProvider delay={300}>
-                {children}
-                <Toaster position="bottom-right" />
-              </TooltipProvider>
-            </MotionProvider>
-          </ThemeProvider>
-        </ProductContext>
-      </QueryClientProvider>
+      <OwnProvider {...own}>
+        <ThemeProvider>
+          <MotionProvider>
+            <TooltipProvider delay={300}>
+              {children}
+              <Toaster position="bottom-right" />
+            </TooltipProvider>
+          </MotionProvider>
+        </ThemeProvider>
+      </OwnProvider>
     </CSPProvider>
   );
 }
@@ -62,7 +83,7 @@ export function ConsoleProvider({ product, queryClient, children }: { product: P
 // The consoles run under a CSP without inline <style> or eval: Base UI
 // injects no style (styles.css holds the one rule it would), and neither
 // does sonner, which each console patches.
-export function renderConsole(app: ReactNode, options: { product: Product; queryClient: QueryClient }) {
+export function renderConsole(app: ReactNode, options: Own) {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <ConsoleProvider {...options}>{app}</ConsoleProvider>

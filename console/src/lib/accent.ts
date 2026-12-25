@@ -1,6 +1,6 @@
 // The console's theme colors: the console's own (lib/products), presets of
 // styles.css, and a custom color.
-export const accents = ["own", "blue", "butter", "violet", "teal", "emerald", "orange", "pink", "graphite", "custom"] as const;
+export const accents = ["own", "blue", "butter", "violet", "teal", "emerald", "orange", "pink", "graphite", "sky", "indigo", "plum", "custom"] as const;
 export type Accent = (typeof accents)[number];
 
 export const defaultAccent: Accent = "own";

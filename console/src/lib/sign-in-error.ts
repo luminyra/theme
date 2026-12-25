@@ -1,4 +1,4 @@
-import i18next from "i18next";
+import { pageText } from "./text.ts";
 
 // The failures of a sign-in that have words of their own: what the console
 // finds itself, and the codes OpenID Connect gives ward's refusals.
@@ -15,6 +15,6 @@ export class SignInError extends Error {
     this.name = "SignInError";
     this.code = code;
     const key = known.find((k) => k === code) ?? "refused";
-    Object.defineProperty(this, "message", { get: () => i18next.t(`login.errors.${key}`, { code, status }) });
+    Object.defineProperty(this, "message", { get: () => pageText()?.t(`login.errors.${key}`, { code, status }) ?? code });
   }
 }

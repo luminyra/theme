@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useProduct } from "./console";
 import { accents } from "./lib/accent";
 import { match } from "./lib/finder";
+import { type HostRows, useHost } from "./lib/host";
 import { type Language, languages, pickLanguage } from "./lib/i18n";
 import { type Place, readRecent, remember } from "./lib/recent";
 import { type Theme, useTheme } from "./theme-provider";
@@ -20,12 +21,14 @@ const Pick = createContext<{ open: (place: Place) => void; run: (action: () => u
 // with ⌘K / Ctrl K and picked from by the keyboard: the places opened last,
 // before anything is typed, then the console's own groups as children, then
 // the preferences. What is typed is the console's to keep, as it looks things
-// up by it. tip is a hint at the foot while nothing is typed.
+// up by it. In a unified console the host's rows follow them. tip is a hint
+// at the foot while nothing is typed.
 export function CommandPalette({ open, onOpenChange, query, onQueryChange, placeholder, tip, loading, onSignOut, children }: { open: boolean; onOpenChange: (open: boolean) => void; query: string; onQueryChange: (query: string) => void; placeholder?: string; tip?: string; loading?: boolean; onSignOut: () => void; children: ReactNode }) {
   const { t, i18n } = useTranslation();
   const { name } = useProduct();
   const { setTheme, setAccent } = useTheme();
   const navigate = useNavigate();
+  const host = useHost();
   const [recent, setRecent] = useState(() => readRecent(name));
   const typed = query.trim();
 
@@ -75,6 +78,8 @@ export function CommandPalette({ open, onOpenChange, query, onQueryChange, place
 
               {children}
 
+              {host && <HostGroups groups={host.rows(typed)} />}
+
               <PaletteGroup heading={t("finder.preferences")}>
                 {schemes.map(([value, label, Icon]) => (
                   <PaletteRow key={value} value={`scheme ${value}`} keywords={[label, t("nav.appearance")]} icon={Icon} title={t("finder.scheme", { name: label })} runs={() => setTheme(value)} />
@@ -107,6 +112,18 @@ export function CommandPalette({ open, onOpenChange, query, onQueryChange, place
 
 export function PaletteGroup({ heading, children }: { heading: string; children: ReactNode }) {
   return <Command.Group heading={heading}>{children}</Command.Group>;
+}
+
+// HostGroups are the rows that a unified console adds to every command menu, and
+// has in its own.
+export function HostGroups({ groups }: { groups: HostRows[] }) {
+  return groups.map((group) => (
+    <PaletteGroup key={group.heading} heading={group.heading}>
+      {group.rows.map(({ logo, value, ...row }) => (
+        <PaletteRow key={value} value={`host ${value}`} keywords={[row.title, ...(row.keywords ?? [])]} icon={row.icon} mark={logo && <img src={logo} alt="" width={32} height={32} className="size-8 rounded-[22%]" />} title={row.title} sub={row.sub} runs={row.runs} />
+      ))}
+    </PaletteGroup>
+  ));
 }
 
 // PaletteRow is one result: an icon in a tile or a mark, its title and a line

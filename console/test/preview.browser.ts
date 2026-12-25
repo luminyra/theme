@@ -377,7 +377,7 @@ describe("in use", () => {
     await page.keyboard.press("Enter");
     const menu = page.getByRole("menu");
     await menu.waitFor();
-    assert.equal(await menu.getByRole("menuitemradio").count(), 10);
+    assert.equal(await menu.getByRole("menuitemradio").count(), 13);
     assert.deepEqual(await audit(page), []);
     const on = (name: string) => page.waitForFunction((n) => document.activeElement?.getAttribute("aria-label") === n, name);
     await on("The console's own (default)");

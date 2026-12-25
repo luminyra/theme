@@ -1,5 +1,5 @@
 import { askLook, lookParams } from "./look.ts";
-import { authorizeURL, type Callback, challenge, checkDiscovery, checkIDToken, type Discovery, discoveryURL, endSessionURL, needsRefresh, parseCallback, randomToken, redirectURI, tokenRequest, tokensFrom, type Tokens } from "./oidc.ts";
+import { authorizeURL, type Callback, challenge, checkDiscovery, checkIDToken, decodeJWT, type Discovery, discoveryURL, endSessionURL, needsRefresh, parseCallback, randomToken, redirectURI, tokenRequest, tokensFrom, type Tokens } from "./oidc.ts";
 import { SignInError } from "./sign-in-error.ts";
 
 // Signing in at ward in the browser: the console sends the browser to
@@ -141,6 +141,17 @@ export function createWard(keys: { pending: string; session: string }) {
     window.location.replace(await startSignIn(keys.pending, p));
   }
 
+  // expects says whether a callback answers the sign-in that this one started,
+  // where a page has several.
+  function expects(cb: Callback): boolean {
+    try {
+      const pending: Pending | null = JSON.parse(sessionStorage.getItem(keys.pending) ?? "null");
+      return !!pending && pending.state === cb.state;
+    } catch {
+      return false;
+    }
+  }
+
   // finish completes a sign-in and keeps its tokens for the tab.
   async function finish(cb: Callback): Promise<void> {
     save(await finishSignIn(keys.pending, cb));
@@ -180,6 +191,12 @@ export function createWard(keys: { pending: string; session: string }) {
     }
   }
 
+  // renewed asks ward for a fresh token before the old one is due, as when a
+  // service refused it. It fails with SessionOver when ward gives none.
+  async function renewed(): Promise<void> {
+    await (refreshing ?? refresh());
+  }
+
   // actFor makes the session speak for a ward organization, or for none.
   async function actFor(organization: string): Promise<void> {
     await refreshing?.catch(() => {});
@@ -195,8 +212,10 @@ export function createWard(keys: { pending: string; session: string }) {
 
   return {
     signIn,
+    expects,
     finish,
     bearer,
+    renewed,
     actFor,
     signOutURL,
     // signedIn says whether the tab holds a session.
@@ -205,6 +224,15 @@ export function createWard(keys: { pending: string; session: string }) {
     provider: (): WardProvider | null => {
       const t = load();
       return t && { issuer: t.issuer, client_id: t.client_id };
+    },
+    // claims are what the ID token says of whoever signed in, such as their
+    // name.
+    claims: (): Record<string, unknown> => {
+      try {
+        return decodeJWT(load()?.id_token ?? "");
+      } catch {
+        return {};
+      }
     },
     // forget drops the tab's ward tokens.
     forget: () => sessionStorage.removeItem(keys.session),

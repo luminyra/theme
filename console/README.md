@@ -19,17 +19,18 @@ It ships TypeScript source, which the console's Vite compiles. What it needs, fr
 | Around the page | `shell`, `sidebar`, `lib/products` (the color of each console), `user-menu`, `command-palette`, `crumbs`, `page-header`, `not-found` |
 | The overview | `overview`: `Counts`, `Todos`, `Picture` and their columns |
 | Charts and flows | `charts/metric`, `charts/sparkline`, `charts/time-chart`, `charts/donut`, `charts/bar-list`, `charts/state-bar`, `flow-graph`, `flow-empty`, `entity-icon`, `lib/chart-colors`: see [Charts and flows](#charts-and-flows) |
-| Lists | `data-table/*`, `filters`, `lib/use-filters` (filters in the page's address), `cells`, `row-menu`, `tags`, `when` |
+| Lists | `data-table/*`, `lib/pages` (`readPart`, for an API whose pages may be empty and go on), `filters`, `lib/use-filters` (filters in the page's address), `cells`, `row-menu`, `tags`, `when` |
 | Apps | `app-mark` and `lib/apps`: see [Apps and their icons](#apps-and-their-icons) |
 | Detail pages | `detail-header`, `section`, `facts` |
 | Forms and dialogs | `form-dialog`, `form-section`, `form-field`, `confirm-dialog`, `secret-dialog`, `select-dropdown`, `combobox-dropdown`, `check-list`, `tag-input`, `date-picker`, `segmented`, `accent-picker` |
+| In bridge | `embed`, `lib/host`: see [Embedding a console](#embedding-a-console) |
 | States | `error-alert`, `empty-state`, `booting`, `ui/skeleton` |
 | Signing in | `entry-page`, with the `look-menus` for the language and the scheme in its corner; `lib/ward` signs in at [ward](https://github.com/luminyra/ward), keeps the session in the tab and renews it; `lib/oidc` holds the protocol's checks alone |
 | Basic controls | `ui/*`, [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com) |
 
 A part belongs here when two consoles draw it alike, or differ only in what they pass to it. What a product alone has, such as its API client, its navigation, what it does when a sign-in fails, or a dialog with steps of its own, stays in that console: do not add a switch here for one of them.
 
-A console gives its texts to `startI18n`. They lie over the shared ones, so a console may also reword a shared text by using its key. `lib/format` is JavaScript with types beside it, because Node's test runner reads it from `node_modules`.
+A console gives its texts to `startI18n`, with an instance of i18next that is its own, made in its `lib/text.ts`. They lie over the shared ones, so a console may also reword a shared text by using its key. Components read them with `useTranslation`; everything else imports `i18n` from `lib/text`, never `i18next` itself, whose instance nobody starts. `lib/format` is JavaScript with types beside it, because Node's test runner reads it from `node_modules`.
 
 ## One look in all of a deployment's consoles
 
@@ -45,7 +46,7 @@ The first of these decides: what was just picked on the page, the cookies, what 
 
 ## A color for each console
 
-Each console has a theme color of its own, in `lib/products`, so that one sees which it is: ward blue, weir teal, quay violet, mast orange, coffer graphite, bell pink and till green. It holds until the user picks a color, which then holds in all consoles that share a look; "The console's own" goes back. The color of a state never follows it: `ok`, `warn`, `bad` and `info` are the same everywhere.
+Each console has a theme color of its own, in `lib/products`, so that one sees which it is: ward blue, weir teal, quay violet, mast orange, coffer graphite, bell pink, till green, crate butter, murmur plum, lark sky and bridge, the console of them all, indigo. It holds until the user picks a color, which then holds in all consoles that share a look; "The console's own" goes back. The color of a state never follows it: `ok`, `warn`, `bad` and `info` are the same everywhere.
 
 ## Apps and their icons
 
@@ -110,8 +111,8 @@ Only `TimeChart` and `Donut` draw with Recharts, an optional peer. Load what use
 
 Start from [till's](https://github.com/luminyra/till/tree/main/web): it signs in at ward, calls a server of its own and has no switcher in its sidebar.
 
-1. **Copy the frame** from `till/web` to your `web/`: everything beside `src` except `README.md` and `pnpm-lock.yaml`; and from `src`: `main.tsx`, `app.tsx`, `i18n.ts`, `i18next.d.ts`, `zod.ts`, `styles.css`, `router.tsx`, `context/`, `features/auth/`, `components/layout/`, and in `lib/`: `api.ts`, `queries.ts`, `query-keys.ts` with its test, and `ward.ts`. Leave `patches/` and the `./zod` import at the top of `main.tsx` as they are: the CSP depends on both.
-2. **Name it.** Replace `till` where it is the product: `package.json`, `index.html`, `vite.config.ts`, `Dockerfile`, `deploy/`, `main.tsx`, `i18n.ts`, and both keys in `lib/ward.ts`, which no other console may have, because consoles may share an origin. In `main.tsx`, drop `changedAnyway`: it is till's rule for money. Then `pnpm install`.
+1. **Copy the frame** from `till/web` to your `web/`: everything beside `src` except `README.md` and `pnpm-lock.yaml`; and from `src`: `main.tsx`, `app.tsx`, `own.ts`, `embed.tsx`, `embed.css`, `i18n.ts`, `i18next.d.ts`, `zod.ts`, `styles.css`, `router.tsx`, `context/`, `features/auth/`, `components/layout/`, and in `lib/`: `api.ts`, `queries.ts`, `query-keys.ts` with its test, `text.ts` and `ward.ts`; and `hooks/use-app-of-page.ts`. Leave `patches/` and the `./zod` import at the top of `main.tsx` as they are: the CSP depends on both.
+2. **Name it.** Replace `till` where it is the product: `package.json`, `index.html`, `vite.config.ts`, `Dockerfile`, `deploy/`, `main.tsx`, `own.ts`, and both keys in `lib/ward.ts`, which no other console may have, because consoles may share an origin. In `own.ts`, drop `changedAnyway`: it is till's rule for money. Then `pnpm install`.
 3. **Give it its art**: `public/logo.webp` (256 × 256) and `public/cover.webp` (640 × 480), the same as in the repository's README. `sh scripts/icons.sh` makes the icons.
 4. **Call your API.** In `lib/api.ts`, keep `ApiError`, `config`, `request` and `api`, and replace the types; in `queries.ts` and `query-keys.ts`, keep `pages`, `usePages` and the keys `config`, `wardCallback` and `me`. `me` must be a call that only an operator may make: its 403 shows `features/auth/no-access.tsx`, and a 401 on any call ends the session.
 5. **Lay out the way around it**: routes in `router.tsx`, their groups and icons in `components/layout/nav.ts`, which the sidebar, the crumbs and the search all read, and what else the search finds in `command-menu.tsx`.
@@ -121,6 +122,28 @@ Start from [till's](https://github.com/luminyra/till/tree/main/web): it signs in
 9. **Check it**: `pnpm lint`, `pnpm test` and `pnpm build`; then every page in both languages and schemes at 1440, 1024 and 390 pixels, under the CSP of `deploy/nginx.conf.template`, with an API that fails, that is slow and that has nothing.
 
 The colors come with the package: add the console to `lib/products` with a color no other has, or it is blue; the user may pick another. The [charts'](#charts-and-flows) come with it too.
+
+## Embedding a console
+
+[bridge](https://github.com/luminyra/bridge) is one console for all services. It shows the pages of each service's console, which stay in the service's repository and go on working by themselves. [till](https://github.com/luminyra/till/tree/main/web) is the one to look at while following these steps.
+
+A console exports a `Module` (`embed`), which `defineModule` makes: `connect`, called once with where the service is and how to get a token; `View`, the console without its frame; `Home`, the body of a card on bridge's first page; `Person`, what the service knows of one user, if it knows users; and `apps`, those it serves, if it has any. bridge draws them inside a `HostContext`. Each console keeps its own router, query client and texts, so its pages, `<Link to="/payments">` and `getRouteApi("/")` included, need no change.
+
+1. **Texts.** Add `src/lib/text.ts` with `export const i18n = createInstance()`. Have `src/i18n.ts` export `texts: Texts` in place of `ready`. In every file that imports `i18next` for more than a type, import `i18n` from `lib/text` instead, by a relative path with `.ts` where Node's tests read the file.
+2. **What is its own.** Move the product and the query client from `main.tsx` to `src/own.ts`, with the `Register` of TanStack Query. `main.tsx` keeps `startTheme`, `await startI18n({ name, ...texts })` and `renderConsole(<App />, { product, i18n: texts.i18n, queryClient: queryClient(expireSession) })`.
+3. **The router.** Export `makeRouter = (at: RouterPlace) => createRouter({ routeTree, ...at, … })` and its type for `Register`; `app.tsx` calls it once with `createHashHistory()`. Nothing else may import a router: use `useNavigate`.
+4. **The API client.** Add `connect(to: Connection)` to `lib/api.ts`, which sets the server and the source of the token in place of `config.json` and the console's own session. A 401 must reach the query client as an error with `status: 401`; that is how bridge hears of it.
+5. **The app.** If pages are of one app, tie them to the one picked in bridge with `useHostApp(page, go, always)`, in the layout, and draw the page only once it returns true. `page` is the app of the open page, `""` where the page may be of one app and says none, and `null` where it has nothing to do with apps; `go` takes the page to another app; `always` says that the console has no page of every app. Leave out the console's own switcher and its filter by app when `useHost()` is there, show `Unserved` for an app that the service does not have, and give the links of the sidebar and the search the app that is picked.
+6. **`src/embed.tsx`**: `import "@/zod"` first, then a default export of `defineModule({ product, texts, connect, client, router, Session, View, Home, Person, apps })`. `Session` asks the service who is signed in and hands it on through `SessionGate`; it does what `App` does after the sign-in.
+7. **`Home`** is a `HomeBody`: up to three figures and, as `Todo`s, what waits for somebody, by one or two light requests, for the picked app or for all. **`Person`** is given `app`, ward's ID of the app, and `user`, ward's ID of the user, and shows a few `Section`s that link into the console. Neither has an `h1`. Two landmarks on a page may not have the same name, so call a section after what is in it.
+8. **`src/embed.css`** holds `@source "./";` and the colors that only this console has, which `styles.css` then imports.
+9. **The package.** In `package.json`: a `version`; `exports` with `./embed` (types from `embed.d.ts`, a copy of till's, and the source by default), `./embed.css` and `./look`; `files` with `embed.d.ts`, `look/mock.ts` and `src`; `sideEffects`; and `@luminyra/console` moved from `dependencies` to `devDependencies` and named `"*"` in `peerDependencies`. pnpm refuses a package from git that depends on another from git, and the page must have one copy.
+10. **The mock.** Export the service's API from `look/mock.ts` as `api`, apart from the plugin that also plays ward, with its states in the address (`/look-error/v1/…`). Use ward's IDs for apps, the same as till's mock, so that they fit together.
+11. **In bridge**, follow [Adding a console](https://github.com/luminyra/bridge#adding-a-console).
+
+The console's own tests must pass as before: standing alone, nothing about it changes.
+
+A page that embeds consoles uses `embedConsoles(packages)` of `vite` in place of an alias for `@`: an import of `@/…` is then of the package it stands in, and React, the router, i18next, zod and the rest are one copy, the page's own.
 
 ## Motion
 
