@@ -151,19 +151,6 @@
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected"
   },
-  "consoles": {
-    "label": "Consoles",
-    "switch": "Switch console",
-    "about": {
-      "ward": "accounts & access",
-      "weir": "model gateway",
-      "quay": "control plane",
-      "mast": "flags & experiments",
-      "coffer": "credentials",
-      "bell": "notifications",
-      "till": "payments"
-    }
-  },
   "filters": {
     "any": "Any",
     "clear": "Clear",

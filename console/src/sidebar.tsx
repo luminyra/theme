@@ -4,7 +4,6 @@ import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
 import { useProduct } from "./console";
-import { ConsoleSwitcher } from "./console-switcher";
 import { Logo } from "./logo";
 import { Sidebar as SidebarRoot, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "./ui/sidebar";
 
@@ -46,9 +45,8 @@ export function Sidebar({ tagline, head, groups }: { tagline: string; head?: Rea
   const { setOpenMobile } = useSidebar();
   return (
     <SidebarRoot collapsible="icon" role="navigation">
-      <SidebarHeader className="flex-row items-center px-5 pr-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 h-14 border-b">
+      <SidebarHeader className="flex-row items-center px-5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 h-14 border-b">
         <Brand tagline={tagline} />
-        <ConsoleSwitcher />
       </SidebarHeader>
       <SidebarContent>
         {head && <div className="pt-3">{head}</div>}

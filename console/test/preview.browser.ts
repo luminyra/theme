@@ -265,21 +265,6 @@ describe("in use", () => {
     await close();
   });
 
-  test("the menu beside the name leads to the other consoles, by the keyboard, and the search finds them", async () => {
-    const { page, problems, close } = await open("lists", desktop);
-    await page.getByRole("button", { name: "Switch console" }).press("Enter");
-    const menu = page.getByRole("menu");
-    await menu.waitFor();
-    assert.deepEqual(await audit(page), []);
-    assert.deepEqual(await menu.getByRole("menuitem").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href)), ["ward", "weir", "quay", "mast", "coffer", "bell", "till"].map((name) => `https://${name}.example.com/`));
-    await page.keyboard.press("Escape");
-    await page.keyboard.press("ControlOrMeta+k");
-    await page.getByRole("combobox").fill("payments");
-    await page.getByRole("option", { name: /till/ }).waitFor();
-    assert.deepEqual(problems, []);
-    await close();
-  });
-
   test("the crumbs stand in the top bar, on one line, and a phone has the way back instead", async () => {
     for (const width of [1440, 1024, 768]) {
       const { page, close } = await open("lists/alder", { ...desktop, viewport: { width, height: 900 } } as never);

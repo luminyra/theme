@@ -16,7 +16,7 @@ It ships TypeScript source, which the console's Vite compiles. What it needs, fr
 | For | Files |
 | --- | --- |
 | Starting up | `console` (`renderConsole`), `theme-provider`, `lib/i18n`, `lib/look`, `vite` (the first paint waits for the picked scheme), `lib/query` (sessions that end, errors as toasts, lists read again after a change), `styles.css` |
-| Around the page | `shell`, `sidebar`, `console-switcher`, `lib/products` (the consoles and their colors), `user-menu`, `command-palette`, `crumbs`, `page-header`, `not-found` |
+| Around the page | `shell`, `sidebar`, `lib/products` (the color of each console), `user-menu`, `command-palette`, `crumbs`, `page-header`, `not-found` |
 | The overview | `overview`: `Counts`, `Todos`, `Picture` and their columns |
 | Charts and flows | `charts/metric`, `charts/sparkline`, `charts/time-chart`, `charts/donut`, `charts/bar-list`, `charts/state-bar`, `flow-graph`, `flow-empty`, `entity-icon`, `lib/chart-colors`: see [Charts and flows](#charts-and-flows) |
 | Lists | `data-table/*`, `filters`, `lib/use-filters` (filters in the page's address), `cells`, `row-menu`, `tags`, `when` |
@@ -42,17 +42,9 @@ The domain is the console's own host or one above it, and the same in every cons
 
 The first of these decides: what was just picked on the page, the cookies, what the console kept by itself, and what the browser asks for. The first console opened after the setting is made shares what it had kept. The others then follow it. A domain that is not above the console, an IP address and `localhost` share nothing, nor does one that browsers keep for registering names, such as `co.uk`. The sidebar and what was opened lately stay each console's own. A blue that a console kept from when it was the default of all is not shared, as consoles used to write it down for everyone.
 
-## From one console to another
+## A color for each console
 
-Where `config.json` says where the consoles of the deployment are, a menu beside the product's name leads from one to another, and so does the search:
-
-```json
-{ "consoles": { "ward": "https://ward.example.com", "till": "https://till.example.com" } }
-```
-
-The names are those of `lib/products`, and the list is the same in every console, itself included. Names that are not known and addresses that are not on the web are left out. The images take it as `CONSOLES`. A console hands it on by `nameConsoles(cfg.consoles)`, where it calls `shareLook`.
-
-Each console has a theme color of its own there, so that one sees which it is: ward blue, weir teal, quay violet, mast orange, coffer graphite, bell pink and till green. It holds until the user picks a color, which then holds in all consoles that share a look; "The console's own" goes back. The color of a state never follows it: `ok`, `warn`, `bad` and `info` are the same everywhere.
+Each console has a theme color of its own, in `lib/products`, so that one sees which it is: ward blue, weir teal, quay violet, mast orange, coffer graphite, bell pink and till green. It holds until the user picks a color, which then holds in all consoles that share a look; "The console's own" goes back. The color of a state never follows it: `ok`, `warn`, `bad` and `info` are the same everywhere.
 
 ## Charts and flows
 

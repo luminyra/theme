@@ -151,19 +151,6 @@
     "selected_one": "已选 {{count}} 项",
     "selected_other": "已选 {{count}} 项"
   },
-  "consoles": {
-    "label": "控制台",
-    "switch": "切换控制台",
-    "about": {
-      "ward": "账号与访问",
-      "weir": "模型网关",
-      "quay": "控制平面",
-      "mast": "开关与实验",
-      "coffer": "凭据代管",
-      "bell": "通知服务",
-      "till": "支付"
-    }
-  },
   "filters": {
     "any": "不限",
     "clear": "清除筛选",
