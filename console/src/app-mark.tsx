@@ -12,7 +12,8 @@ const sizes = {
 } as const;
 
 // AppMark stands for an app: its icon, or the letters of its name on a tint.
-// The tint is by its ID, unless the console has an order to give tints by.
+// The tint is by its ID at ward, and so the same in every console and on ward's
+// login page.
 //
 // The letters also stand there while the icon is on its way and when it cannot
 // be had, in a box of the same size, and an icon the browser has is there from
@@ -21,7 +22,7 @@ const sizes = {
 //
 // It is an image with the app's name. beside marks one that has the name
 // written next to it, which would be read out twice.
-export function AppMark({ id, name, icon, size = "md", tint, beside = false, className }: { id: string; name: string; icon?: string; size?: keyof typeof sizes; tint?: string; beside?: boolean; className?: string }) {
+export function AppMark({ id, name, icon, size = "md", beside = false, className }: { id: string; name: string; icon?: string; size?: keyof typeof sizes; beside?: boolean; className?: string }) {
   const [shown, setShown] = useState(false);
   const arrive = useCallback((img: HTMLImageElement) => {
     setShown(img.complete && img.naturalWidth > 0);
@@ -31,7 +32,7 @@ export function AppMark({ id, name, icon, size = "md", tint, beside = false, cla
     <span
       {...(beside ? { "aria-hidden": true } : { role: "img", "aria-label": name })}
       data-icon={icon ? (shown ? "shown" : "missing") : undefined}
-      className={cn("relative grid shrink-0 place-items-center overflow-hidden font-semibold", sizes[size].box, shown ? "bg-white" : (tint ?? tintOf(id)), className)}
+      className={cn("relative grid shrink-0 place-items-center overflow-hidden font-semibold", sizes[size].box, shown ? "bg-white" : tintOf(id), className)}
     >
       {!shown && initials(name)}
       {icon && (

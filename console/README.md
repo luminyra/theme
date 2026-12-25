@@ -57,7 +57,7 @@ const app = apps.get(id);
 <AppMark id={id} name={app?.name ?? id} icon={app?.icon_url} size="sm" beside />
 ```
 
-- Without an icon, while it is on its way and when it cannot be had, the letters of the name stand there on a tint, in a box of the same size. The tint is by the ID; pass `tint` where a console gives tints in an order of its own.
+- Without an icon, while it is on its way and when it cannot be had, the letters of the name stand there on a tint, in a box of the same size. The tint is by the `id`: pass the app's ID at ward, and it is the same in every console and on ward's login page.
 - Sizes are `xs` (20 pixels), `sm` (28), `md` (40) and `lg` (48, the head of a detail page). The browser picks the image for its screen from those of 64, 128 and 256 pixels that ward has.
 - The mark is an image with the app's name. Pass `beside` where the name is written next to it.
 - `useAppProfiles` asks ward from the browser, up to 50 apps in a request, without the session. What it hears holds for a minute, and is read again when a page opens or the window is looked at after that. While ward is out of reach it is an empty map: no error, no toast, and nothing that a form waits for. IDs that are not as ward makes them, lowercase UUIDs, are not asked about.
