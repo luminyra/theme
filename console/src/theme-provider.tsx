@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useS
 
 import { type Accent, defaultAccent, readCustom } from "./lib/accent";
 import { fade } from "./lib/fade";
+import { ownAccent } from "./lib/products";
 import { keepAccent, keepScheme, onLook, openLook, pickedAccent, pickedScheme, type Scheme } from "./lib/look";
 
 export type Theme = Scheme;
@@ -27,12 +28,17 @@ function apply(theme: Theme) {
   if (theme !== "system") root.classList.add(theme);
 }
 
-// applyAccent sets data-accent on <html> (none for the default) and the
-// custom color as a CSS variable through the DOM, which the CSP allows.
+// own is the theme color of this console's own.
+let own: Accent = "blue";
+
+// applyAccent sets data-accent on <html> (none for blue, which the theme has
+// by itself) and the custom color as a CSS variable through the DOM, which the
+// CSP allows.
 function applyAccent({ accent, custom }: { accent: Accent; custom: string }) {
   const root = document.documentElement;
-  if (accent === defaultAccent) delete root.dataset.accent;
-  else root.dataset.accent = accent;
+  const shown = accent === defaultAccent ? own : accent;
+  if (shown === "blue") delete root.dataset.accent;
+  else root.dataset.accent = shown;
   root.style.setProperty("--accent-custom", custom);
 }
 
@@ -42,6 +48,7 @@ function applyAccent({ accent, custom }: { accent: Accent; custom: string }) {
 // earlier.)
 export function startTheme(name: string) {
   openLook(name);
+  own = ownAccent(name);
   apply(pickedScheme() ?? "system");
   applyAccent(pickedAccent());
 }
@@ -103,3 +110,6 @@ export function useTheme() {
   if (!context) throw new Error("useTheme must be used within a ThemeProvider");
   return context;
 }
+
+// ownColor is the color that stands for "own" in this console.
+export const ownColor = () => own;

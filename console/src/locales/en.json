@@ -2,7 +2,7 @@
   "accent": {
     "label": "Theme color",
     "names": {
-      "blue": "Blue (default)",
+      "blue": "Blue",
       "butter": "Butter",
       "custom": "Custom color…",
       "emerald": "Emerald",
@@ -10,7 +10,8 @@
       "orange": "Orange",
       "pink": "Pink",
       "teal": "Teal",
-      "violet": "Violet"
+      "violet": "Violet",
+      "own": "The console's own (default)"
     },
     "use": "Use the {{name}} theme color"
   },
@@ -149,5 +150,23 @@
     "selectRow": "Select row",
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected"
+  },
+  "consoles": {
+    "label": "Consoles",
+    "switch": "Switch console",
+    "about": {
+      "ward": "accounts & access",
+      "weir": "model gateway",
+      "quay": "control plane",
+      "mast": "flags & experiments",
+      "coffer": "credentials",
+      "bell": "notifications",
+      "till": "payments"
+    }
+  },
+  "filters": {
+    "any": "Any",
+    "clear": "Clear",
+    "more": "Filters"
   }
 }

@@ -6,6 +6,7 @@ import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useProduct } from "./console";
+import { ConsoleLogo, useConsoles } from "./console-switcher";
 import { accents } from "./lib/accent";
 import { match } from "./lib/finder";
 import { type Language, languages, pickLanguage } from "./lib/i18n";
@@ -28,6 +29,7 @@ export function CommandPalette({ open, onOpenChange, query, onQueryChange, place
   const navigate = useNavigate();
   const [recent, setRecent] = useState(() => readRecent(name));
   const typed = query.trim();
+  const others = useConsoles().filter((c) => c.name !== name);
 
   const close = (next: boolean) => {
     onOpenChange(next);
@@ -74,6 +76,14 @@ export function CommandPalette({ open, onOpenChange, query, onQueryChange, place
               )}
 
               {children}
+
+              {others.length > 0 && (
+                <PaletteGroup heading={t("consoles.label")}>
+                  {others.map((c) => (
+                    <PaletteRow key={c.name} value={`console ${c.name}`} keywords={[c.name, t(`consoles.about.${c.name}`)]} mark={<ConsoleLogo name={c.name} />} title={c.name} sub={t(`consoles.about.${c.name}`)} runs={() => window.location.assign(c.href)} />
+                  ))}
+                </PaletteGroup>
+              )}
 
               <PaletteGroup heading={t("finder.preferences")}>
                 {schemes.map(([value, label, Icon]) => (

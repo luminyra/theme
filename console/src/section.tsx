@@ -87,13 +87,25 @@ export function ListItem({ children, className }: { children: ReactNode; classNa
 export function Figure({ label, value, sub, tone, loading, icon: Icon }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "alert"; loading?: boolean; icon?: LucideIcon }) {
   return (
     <div className="flex min-w-0 flex-col bg-card px-4 py-3.5 sm:px-5">
-      <span className="flex items-center gap-2 text-sm text-muted-foreground">
-        {Icon && <Icon className={cn("size-4 shrink-0", tone === "alert" && "text-destructive")} aria-hidden="true" />}
-        <span className="line-clamp-2">{label}</span>
-      </span>
+      <FigureLabel icon={Icon} tone={tone}>{label}</FigureLabel>
       {loading ? <Skeleton className="mt-1.5 mb-0.5 h-7 w-24" /> : <FigureValue value={value} tone={tone} className="mt-0.5" />}
       <span className="mt-0.5 line-clamp-2 min-h-4.5 text-xs text-muted-foreground tabular-nums">{sub ?? "\u00a0"}</span>
     </div>
+  );
+}
+
+// FigureLabel names a figure, its icon in a tile of the theme color, or of the
+// alert's.
+export function FigureLabel({ icon: Icon, tone, children }: { icon?: LucideIcon; tone?: "alert"; children: ReactNode }) {
+  return (
+    <span className="flex items-center gap-2 text-sm text-muted-foreground">
+      {Icon && (
+        <span className={cn("grid size-6 shrink-0 place-items-center rounded-md", tone === "alert" ? "bg-destructive/10 text-destructive" : "bg-brand-wash text-brand-ink")} aria-hidden="true">
+          <Icon className="size-3.5" />
+        </span>
+      )}
+      <span className="line-clamp-2">{children}</span>
+    </span>
   );
 }
 

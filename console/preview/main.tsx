@@ -2,6 +2,7 @@ import "./zod";
 import { renderConsole } from "@luminyra/console/console";
 import { startI18n } from "@luminyra/console/lib/i18n";
 import { shareLook } from "@luminyra/console/lib/look";
+import { nameConsoles, productNames } from "@luminyra/console/lib/products";
 import { createQueryClient } from "@luminyra/console/lib/query";
 import { startTheme } from "@luminyra/console/theme-provider";
 import { RouterProvider } from "@tanstack/react-router";
@@ -22,4 +23,7 @@ renderConsole(<RouterProvider router={router} />, {
   queryClient: createQueryClient({ onExpired: () => {} }),
 });
 // As from a console's config.json, which comes after the first render.
-setTimeout(() => shareLook(new URLSearchParams(window.location.search).get("look_domain") ?? undefined), 100);
+setTimeout(() => {
+  shareLook(new URLSearchParams(window.location.search).get("look_domain") ?? undefined);
+  nameConsoles(Object.fromEntries(productNames.map((name) => [name, `https://${name}.example.com/`])));
+}, 100);

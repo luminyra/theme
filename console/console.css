@@ -48,6 +48,7 @@
     --destructive: var(--lm-bad);
     --success: var(--lm-ok);
     --warning: var(--lm-warn);
+    --info: var(--lm-info);
     --link: var(--lm-sheet-ink);
     --border: var(--lm-sheet-line);
     --input: var(--lm-sheet-line-strong);
@@ -218,6 +219,7 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-link: var(--link);
   --color-border: var(--border);
   --color-input: var(--input);

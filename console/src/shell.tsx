@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { type ComponentType, type ReactNode, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { CrumbsPlace } from "./crumbs";
 import { LookMenus } from "./look-menus";
 import { Brand } from "./sidebar";
 import { Button } from "./ui/button";
@@ -27,6 +28,7 @@ function sidebarOpen(): boolean {
 // loaded lazily, and user the UserMenu.
 export function Shell({ sidebar, menu, user, children }: { sidebar: ReactNode; menu: ComponentType<CommandMenuProps>; user: ReactNode; children: ReactNode }) {
   const pathname = useLocation({ select: (l) => l.pathname });
+  const [place, setPlace] = useState<HTMLElement | null>(null);
   return (
     <SidebarProvider defaultOpen={sidebarOpen()}>
       {sidebar}
@@ -38,14 +40,15 @@ export function Shell({ sidebar, menu, user, children }: { sidebar: ReactNode; m
             <div className="md:hidden max-[22rem]:[&_a>span]:hidden">
               <Brand />
             </div>
+            <div ref={setPlace} className="hidden min-w-0 flex-1 md:block" />
             <Finder menu={menu} />
-            <div className="flex items-center gap-1 sm:ml-auto sm:gap-3">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-3">
               <LookMenus />
               {user}
             </div>
           </header>
           <main key={pathname} className="page-enter mx-auto w-full max-w-[82rem] flex-1 p-4 pb-16 sm:p-6 lg:px-8">
-            {children}
+            <CrumbsPlace value={place}>{children}</CrumbsPlace>
           </main>
         </div>
       </SidebarInset>
@@ -77,9 +80,9 @@ function Finder({ menu: Menu }: { menu: ComponentType<CommandMenuProps> }) {
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   return (
     <>
-      <Button variant="outline" className="h-8 gap-2 rounded-lg border-border bg-background font-normal text-muted-foreground shadow-none! max-sm:ml-auto max-sm:size-9 max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:w-64 sm:justify-start xl:w-72" onClick={() => show(true)} aria-label={t("finder.open")}>
+      <Button variant="outline" className="h-8 gap-2 rounded-lg border-border bg-background font-normal text-muted-foreground shadow-none! ml-auto shrink-0 max-lg:size-9 max-lg:border-transparent max-lg:bg-transparent max-lg:px-0 lg:w-56 lg:justify-start" onClick={() => show(true)} aria-label={t("finder.open")}>
         <Search data-icon="inline-start" />
-        <span className="hidden sm:inline">{t("finder.button")}</span>
+        <span className="hidden lg:inline">{t("finder.button")}</span>
         <Kbd className="ml-auto hidden lg:inline-flex">{mac ? "⌘K" : "Ctrl K"}</Kbd>
       </Button>
       {loaded && (

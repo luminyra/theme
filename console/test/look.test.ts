@@ -153,12 +153,12 @@ test("a cookie counts only for what a console has", () => {
   Object.defineProperty(page, "cookie", { configurable: true, ...jar });
 });
 
-const blue = { accent: "blue", custom: "#6366f1" };
+const unpicked = { accent: "own", custom: "#6366f1" };
 
-test("the theme color goes along, one's own too, and stays blue until one is picked", () => {
+test("the theme color goes along, one's own too, and stays the console's own until one is picked", () => {
   open();
   shareLook("example.com");
-  assert.deepEqual([pickedAccent(), written], [blue, []]);
+  assert.deepEqual([pickedAccent(), written], [unpicked, []]);
   keepAccent("violet");
   assert.equal(written.at(-1), "luminyra_accent=violet; Domain=example.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure");
   open("y");
@@ -188,12 +188,23 @@ test("the blue that consoles wrote down for whoever had picked none does not sta
   assert.deepEqual(pickedAccent(), { accent: "custom", custom: "#12ab9f" });
 });
 
+test("a blue picked since every console has a color of its own is kept, without a look_domain too", () => {
+  open();
+  shareLook();
+  keepAccent("blue");
+  open();
+  assert.equal(pickedAccent().accent, "blue");
+  keepAccent("own");
+  open();
+  assert.equal(pickedAccent().accent, "own");
+});
+
 test("nothing but a known color or six digits of one reaches the page from a cookie", () => {
   for (const value of ["mauve", "custom", "custom-", "custom-12ab9", "custom-12ab9f0", "custom-zzzzzz", "custom-#12ab9f", "custom-red", "custom-12ab9f)", "#12ab9f", "url(//x)", "constructor"]) {
     cookies.set("luminyra_accent", value);
     open();
     shareLook("example.com");
-    assert.deepEqual(pickedAccent(), blue, value);
+    assert.deepEqual(pickedAccent(), unpicked, value);
   }
 });
 

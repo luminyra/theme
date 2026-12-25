@@ -265,6 +265,35 @@ describe("in use", () => {
     await close();
   });
 
+  test("the menu beside the name leads to the other consoles, by the keyboard, and the search finds them", async () => {
+    const { page, problems, close } = await open("lists", desktop);
+    await page.getByRole("button", { name: "Switch console" }).press("Enter");
+    const menu = page.getByRole("menu");
+    await menu.waitFor();
+    assert.deepEqual(await audit(page), []);
+    assert.deepEqual(await menu.getByRole("menuitem").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href)), ["ward", "weir", "quay", "mast", "coffer", "bell", "till"].map((name) => `https://${name}.example.com/`));
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.getByRole("combobox").fill("payments");
+    await page.getByRole("option", { name: /till/ }).waitFor();
+    assert.deepEqual(problems, []);
+    await close();
+  });
+
+  test("the crumbs stand in the top bar, on one line, and a phone has the way back instead", async () => {
+    for (const width of [1440, 1024, 768]) {
+      const { page, close } = await open("lists/alder", { ...desktop, viewport: { width, height: 900 } } as never);
+      const crumbs = page.locator("header").getByRole("navigation", { name: "Breadcrumb" });
+      assert.ok((await crumbs.boundingBox())!.height < 30, String(width));
+      assert.equal(await page.locator("header").evaluate((e) => e.scrollWidth - e.clientWidth), 0, String(width));
+      await close();
+    }
+    const { page, close } = await open("lists/alder", phone);
+    assert.ok(await page.getByRole("main").getByRole("link", { name: "列表" }).isVisible());
+    assert.equal(await page.locator("header nav").isVisible(), false);
+    await close();
+  });
+
   test("the sidebar opens over a phone's page and closes on the way", async () => {
     const { page, close } = await open("", phone);
     await page.locator("header button").first().click();
@@ -294,7 +323,7 @@ describe("in use", () => {
       const { page, problems, close } = await open("forms", look);
       if (width) await page.setViewportSize({ width, height: 844 });
       const header = page.locator("header");
-      const buttons = [header.getByRole("button", { name: /^(Switch to 中文|切换到English)$/ }), header.getByRole("button", { name: /^(Theme color: Blue \(default\)|主题色: 蓝（默认）)$/ }), header.getByRole("button", { name: /^(Use the Dark scheme|使用浅色配色)$/ })];
+      const buttons = [header.getByRole("button", { name: /^(Switch to 中文|切换到English)$/ }), header.getByRole("button", { name: /^(Theme color: The console's own \(default\)|主题色: 服务自带（默认）)$/ }), header.getByRole("button", { name: /^(Use the Dark scheme|使用浅色配色)$/ })];
       const [a, b, c] = (await Promise.all(buttons.map((x) => x.boundingBox()))).map((box) => box!);
       assert.deepEqual([[b.y, b.width, b.height], [c.y, c.width, c.height]], [[a.y, a.width, a.height], [a.y, a.width, a.height]]);
       assert.equal(b.x - a.x, c.x - b.x);
@@ -335,14 +364,16 @@ describe("in use", () => {
   test("the theme color changes from the top bar by the keyboard, one's own too, and stays", async () => {
     const { page, problems, close } = await open("forms", desktop);
     const accent = () => page.evaluate(() => [document.documentElement.dataset.accent ?? "", document.documentElement.style.getPropertyValue("--accent-custom")]);
-    await page.locator("header").getByRole("button", { name: "Theme color: Blue (default)" }).focus();
+    await page.locator("header").getByRole("button", { name: "Theme color: The console's own (default)" }).focus();
     await page.keyboard.press("Enter");
     const menu = page.getByRole("menu");
     await menu.waitFor();
-    assert.equal(await menu.getByRole("menuitemradio").count(), 9);
+    assert.equal(await menu.getByRole("menuitemradio").count(), 10);
     assert.deepEqual(await audit(page), []);
     const on = (name: string) => page.waitForFunction((n) => document.activeElement?.getAttribute("aria-label") === n, name);
-    await on("Blue (default)");
+    await on("The console's own (default)");
+    await page.keyboard.press("ArrowDown");
+    await on("Blue");
     await page.keyboard.press("ArrowDown");
     await on("Butter");
     await page.keyboard.press("ArrowDown");

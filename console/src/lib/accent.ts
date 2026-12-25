@@ -1,9 +1,9 @@
-// The console's theme colors: blue, as ward's mark, presets of styles.css, and a
-// custom color.
-export const accents = ["blue", "butter", "violet", "teal", "emerald", "orange", "pink", "graphite", "custom"] as const;
+// The console's theme colors: the console's own (lib/products), presets of
+// styles.css, and a custom color.
+export const accents = ["own", "blue", "butter", "violet", "teal", "emerald", "orange", "pink", "graphite", "custom"] as const;
 export type Accent = (typeof accents)[number];
 
-export const defaultAccent: Accent = "blue";
+export const defaultAccent: Accent = "own";
 
 // knownAccent says that a name is a theme color.
 export function knownAccent(name: string | null | undefined): name is Accent {

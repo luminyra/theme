@@ -16,10 +16,10 @@ It ships TypeScript source, which the console's Vite compiles. What it needs, fr
 | For | Files |
 | --- | --- |
 | Starting up | `console` (`renderConsole`), `theme-provider`, `lib/i18n`, `lib/look`, `vite` (the first paint waits for the picked scheme), `lib/query` (sessions that end, errors as toasts, lists read again after a change), `styles.css` |
-| Around the page | `shell`, `sidebar`, `user-menu`, `command-palette`, `crumbs`, `page-header`, `not-found` |
+| Around the page | `shell`, `sidebar`, `console-switcher`, `lib/products` (the consoles and their colors), `user-menu`, `command-palette`, `crumbs`, `page-header`, `not-found` |
 | The overview | `overview`: `Counts`, `Todos`, `Picture` and their columns |
 | Charts and flows | `charts/metric`, `charts/sparkline`, `charts/time-chart`, `charts/donut`, `charts/bar-list`, `charts/state-bar`, `flow-graph`, `flow-empty`, `entity-icon`, `lib/chart-colors`: see [Charts and flows](#charts-and-flows) |
-| Lists | `data-table/*`, `cells`, `row-menu`, `tags`, `when` |
+| Lists | `data-table/*`, `filters`, `lib/use-filters` (filters in the page's address), `cells`, `row-menu`, `tags`, `when` |
 | Detail pages | `detail-header`, `section`, `facts` |
 | Forms and dialogs | `form-dialog`, `form-section`, `form-field`, `confirm-dialog`, `secret-dialog`, `select-dropdown`, `combobox-dropdown`, `check-list`, `tag-input`, `date-picker`, `segmented`, `accent-picker` |
 | States | `error-alert`, `empty-state`, `booting`, `ui/skeleton` |
@@ -40,7 +40,19 @@ The language, the theme color and the light or dark scheme are picked by three b
 
 The domain is the console's own host or one above it, and the same in every console and in ward's `look_domain`. A pick in one console then holds in all of them, and so does one of the language or the scheme on ward's login page, which has no theme color; a console that is open follows when it is looked at again, and keeps what is typed in it. The picks are in cookies of that domain: `luminyra_language` (`en`, `zh-CN`), `luminyra_theme` (`light`, `dark`, `system`) and `luminyra_accent` (the name of a theme color, or `custom-` and the six hex digits of one's own). They are `Secure` over HTTPS and `SameSite=Lax`, last a year and are renewed at each visit, because Safari drops what a script wrote after a week. Every host of the domain gets them and may set them, so a value that is none of these is ignored.
 
-The first of these decides: what was just picked on the page, the cookies, what the console kept by itself, and what the browser asks for. The first console opened after the setting is made shares what it had kept. The others then follow it. A domain that is not above the console, an IP address and `localhost` share nothing, nor does one that browsers keep for registering names, such as `co.uk`. The sidebar and what was opened lately stay each console's own. A theme color that is blue, the default, is not shared from what a console had kept, as consoles used to write it down for everyone.
+The first of these decides: what was just picked on the page, the cookies, what the console kept by itself, and what the browser asks for. The first console opened after the setting is made shares what it had kept. The others then follow it. A domain that is not above the console, an IP address and `localhost` share nothing, nor does one that browsers keep for registering names, such as `co.uk`. The sidebar and what was opened lately stay each console's own. A blue that a console kept from when it was the default of all is not shared, as consoles used to write it down for everyone.
+
+## From one console to another
+
+Where `config.json` says where the consoles of the deployment are, a menu beside the product's name leads from one to another, and so does the search:
+
+```json
+{ "consoles": { "ward": "https://ward.example.com", "till": "https://till.example.com" } }
+```
+
+The names are those of `lib/products`, and the list is the same in every console, itself included. Names that are not known and addresses that are not on the web are left out. The images take it as `CONSOLES`. A console hands it on by `nameConsoles(cfg.consoles)`, where it calls `shareLook`.
+
+Each console has a theme color of its own there, so that one sees which it is: ward blue, weir teal, quay violet, mast orange, coffer graphite, bell pink and till green. It holds until the user picks a color, which then holds in all consoles that share a look; "The console's own" goes back. The color of a state never follows it: `ok`, `warn`, `bad` and `info` are the same everywhere.
 
 ## Charts and flows
 
@@ -99,7 +111,7 @@ Start from [till's](https://github.com/luminyra/till/tree/main/web): it signs in
 8. **Register it at ward** as a public client with the console's address as its redirect URI, and put `issuer`, `client_id` and `server`, and a [`look_domain`](#one-look-in-all-of-a-deployments-consoles) if there is one, in `public/config.json`, which is not in git.
 9. **Check it**: `pnpm lint`, `pnpm test` and `pnpm build`; then every page in both languages and schemes at 1440, 1024 and 390 pixels, under the CSP of `deploy/nginx.conf.template`, with an API that fails, that is slow and that has nothing.
 
-The colors come with the package: blue, unless the user picks another. The [charts'](#charts-and-flows) come with it too.
+The colors come with the package: add the console to `lib/products` with a color no other has, or it is blue; the user may pick another. The [charts'](#charts-and-flows) come with it too.
 
 ## Motion
 

@@ -2,7 +2,7 @@
   "accent": {
     "label": "主题色",
     "names": {
-      "blue": "蓝（默认）",
+      "blue": "蓝",
       "butter": "奶油黄",
       "custom": "自定义颜色…",
       "emerald": "翠绿",
@@ -10,7 +10,8 @@
       "orange": "橙",
       "pink": "粉",
       "teal": "青绿",
-      "violet": "紫罗兰"
+      "violet": "紫罗兰",
+      "own": "服务自带（默认）"
     },
     "use": "使用「{{name}}」主题色"
   },
@@ -149,5 +150,23 @@
     "selectRow": "选择这一行",
     "selected_one": "已选 {{count}} 项",
     "selected_other": "已选 {{count}} 项"
+  },
+  "consoles": {
+    "label": "控制台",
+    "switch": "切换控制台",
+    "about": {
+      "ward": "账号与访问",
+      "weir": "模型网关",
+      "quay": "控制平面",
+      "mast": "开关与实验",
+      "coffer": "凭据代管",
+      "bell": "通知服务",
+      "till": "支付"
+    }
+  },
+  "filters": {
+    "any": "不限",
+    "clear": "清除筛选",
+    "more": "筛选"
   }
 }

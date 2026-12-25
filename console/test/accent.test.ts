@@ -5,16 +5,20 @@ import { test } from "node:test";
 import { accents, defaultAccent, knownAccent, readCustom } from "../src/lib/accent.ts";
 
 test("a picked color is kept", () => {
-  assert.equal(defaultAccent, "blue");
+  assert.equal(defaultAccent, "own");
   assert.deepEqual([null, "violet", "nonsense", "toString"].map(knownAccent), [false, true, false, false]);
   assert.deepEqual(["#12ab9F", "#12ab9", "12ab9f", "#12ab9f;", "red", "", null].map(readCustom), ["#12ab9F", ...Array(6).fill(undefined)]);
 });
 
-test("every color but the default is a preset of styles.css with a swatch", () => {
+// "own" stands for one of the others, and blue is what the theme has by itself.
+const presets = accents.filter((a) => a !== "own" && a !== "blue");
+
+test("every color is a preset of styles.css with a swatch", () => {
   const css = readFileSync(new URL("../console.css", import.meta.url), "utf8");
-  for (const a of accents) {
+  assert.ok(css.includes('[data-swatch="blue"]'));
+  for (const a of presets) {
     assert.ok(css.includes(`[data-swatch="${a}"]`), a);
-    if (a !== defaultAccent) assert.ok(css.includes(`:root[data-accent="${a}"]`), a);
+    assert.ok(css.includes(`:root[data-accent="${a}"]`), a);
   }
 });
 
@@ -26,7 +30,7 @@ function luminance(hex: string) {
 
 test("in every color a button's text and a selected row's read, in both schemes", () => {
   const css = readFileSync(new URL("../console.css", import.meta.url), "utf8");
-  for (const a of accents.filter((a) => a !== defaultAccent && a !== "custom")) {
+  for (const a of presets.filter((a) => a !== "custom")) {
     const block = css.slice(css.indexOf(`:root[data-accent="${a}"]`)).split("}")[0];
     const colors = Object.fromEntries([...block.matchAll(/--accent-(\w+): (?:light-dark\((#\w+), (#\w+)\)|(#\w+))/g)].map(([, name, light, dark, both]) => [name, [light ?? both, dark ?? both]]));
     for (const scheme of [0, 1]) {

@@ -3,7 +3,7 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 
-import { FigureValue } from "../section";
+import { FigureLabel, FigureValue } from "../section";
 import { Skeleton } from "../ui/skeleton";
 import { Sparkline } from "./sparkline";
 
@@ -23,14 +23,11 @@ export interface MetricChange {
 // Metric is a headline number with how it went, a column of a Figures card:
 // what it is, the number, the change from the range before and the trend.
 // Pointing at the trend reads it day by day.
-export function Metric({ label, value, icon: Icon, tone, change, trend, loading }: { label: string; value: ReactNode; icon: LucideIcon; tone?: "alert"; change?: MetricChange; trend?: { values: number[]; label: (i: number) => string }; loading?: boolean }) {
+export function Metric({ label, value, icon, tone, change, trend, loading }: { label: string; value: ReactNode; icon: LucideIcon; tone?: "alert"; change?: MetricChange; trend?: { values: number[]; label: (i: number) => string }; loading?: boolean }) {
   const [at, setAt] = useState<number | null>(null);
   return (
     <div className="flex min-w-0 flex-col bg-card px-4 pt-3.5 pb-3 sm:px-5">
-      <span className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Icon className={cn("size-4 shrink-0", tone === "alert" ? "text-destructive" : "text-brand-ink")} aria-hidden="true" />
-        <span className="truncate">{label}</span>
-      </span>
+      <FigureLabel icon={icon} tone={tone}>{label}</FigureLabel>
       {loading ? <Skeleton className="mt-1.5 mb-1 h-8 w-24" /> : <FigureValue value={value} tone={tone} className="mt-0.5 sm:text-[1.75rem] sm:leading-10" />}
       <span className="mt-0.5 flex min-h-4.5 items-center gap-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">{at !== null && trend ? <span className="truncate">{trend.label(at)}</span> : !loading && change ? <Change {...change} /> : null}</span>
       {(trend || loading) && (

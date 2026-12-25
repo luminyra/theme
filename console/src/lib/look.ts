@@ -47,7 +47,9 @@ let fresh: Look = {};
 
 const languageKey = () => `${product}.lang`;
 const schemeKey = () => `${product}.scheme`;
-const accentKey = () => `${product}.theme-color`;
+const accentKey = () => `${product}.color`;
+// Where the color was kept while blue was every console's default.
+const earlierAccentKey = () => `${product}.theme-color`;
 const customKey = () => `${product}.accent.custom`;
 const domainKey = () => `${product}.look-domain`;
 const askedKey = () => `${product}.look-asked`;
@@ -103,11 +105,12 @@ function fromCookies(): Look {
 function fromStorage(): Look {
   const kept = read(languageKey());
   const accent = read(accentKey());
+  const earlier = read(earlierAccentKey());
   return {
     language: kept ? (kept.startsWith("zh") ? "zh" : "en") : undefined,
     scheme: schemeOf(read(schemeKey())),
-    // Consoles used to write the default down for whoever had picked none.
-    accent: knownAccent(accent) && accent !== defaultAccent ? accent : undefined,
+    // Blue was written down for whoever had picked none.
+    accent: knownAccent(accent) ? accent : knownAccent(earlier) && earlier !== "blue" ? earlier : undefined,
     custom: readCustom(read(customKey())),
   };
 }

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 
-import { useTheme } from "./theme-provider";
+import { ownColor, useTheme } from "./theme-provider";
 import { type Accent, accents } from "./lib/accent";
 
 // AccentPicker picks the theme color: a swatch per preset, and a last one
@@ -35,7 +35,7 @@ export function AccentPicker({ menu = false, className }: { menu?: boolean; clas
             {...(!menu && { role: "radio", "aria-checked": on })}
             aria-label={t(`accent.names.${a}`)}
             title={t(`accent.names.${a}`)}
-            data-swatch={a}
+            data-swatch={a === "own" ? ownColor() : a}
             onClick={() => pick(a)}
             className={cn(
               "relative grid shrink-0 place-items-center rounded-full bg-(--accent-fill) text-white shadow-soft ring-1 ring-black/5 ring-inset ring-offset-2 ring-offset-popover transition-[transform,box-shadow] duration-150 ease-out-quint outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring active:scale-95",

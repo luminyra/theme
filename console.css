@@ -49,6 +49,8 @@
     --lm-ok: light-dark(oklch(0.480 0.080 165), oklch(0.760 0.095 165));
     --lm-warn: light-dark(oklch(0.500 0.118 58), oklch(0.800 0.120 75));
     --lm-bad: light-dark(oklch(0.505 0.170 29.5), oklch(0.745 0.130 27));
+    /* Under way, or to be known: blue whatever the brand, which may be the green of ok. */
+    --lm-info: light-dark(oklch(0.489 0.213 264.5), oklch(0.770 0.115 263.0));
 
     /* Tints that tell apps and people apart, under one ink. Pale ones and deeper ones take turns, and each half has its hues a quarter turn apart, so that any two differ. */
     --lm-tint-1: light-dark(oklch(0.920 0.036 30), oklch(0.320 0.036 30));
@@ -221,7 +223,7 @@
   --pill: var(--lm-sheet-muted);
 }
 @utility pill-info {
-  --pill: var(--lm-brand-ink);
+  --pill: var(--lm-info);
 }
 
 @utility tint-1 {

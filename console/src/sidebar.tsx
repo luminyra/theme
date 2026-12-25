@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { cn } from "cn";
 
 import { useProduct } from "./console";
+import { ConsoleSwitcher } from "./console-switcher";
 import { Logo } from "./logo";
 import { Sidebar as SidebarRoot, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "./ui/sidebar";
 
@@ -41,30 +41,31 @@ export function Brand({ tagline }: { tagline?: string }) {
 }
 
 // Sidebar is the way around a console, beside the page. head stands over all its
-// groups; roomy sets its pages further apart, for a console with few.
-export function Sidebar({ tagline, head, groups, roomy }: { tagline: string; head?: ReactNode; groups: NavGroup[]; roomy?: boolean }) {
+// groups.
+export function Sidebar({ tagline, head, groups }: { tagline: string; head?: ReactNode; groups: NavGroup[] }) {
   const { setOpenMobile } = useSidebar();
   return (
     <SidebarRoot collapsible="icon" role="navigation">
-      <SidebarHeader className={cn("justify-center px-5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0", "h-14 border-b")}>
+      <SidebarHeader className="flex-row items-center px-5 pr-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 h-14 border-b">
         <Brand tagline={tagline} />
+        <ConsoleSwitcher />
       </SidebarHeader>
       <SidebarContent>
-        {head}
+        {head && <div className="pt-3">{head}</div>}
         {groups.map((group, i) => (
           <SidebarGroup key={group.title ?? i} className="px-3 py-1.5 group-data-[collapsible=icon]:px-0">
             {group.title && <SidebarGroupLabel className="mb-1 text-xs font-normal text-sidebar-muted">{group.title}</SidebarGroupLabel>}
-            {group.head}
+            {group.head && <div className="mb-1.5">{group.head}</div>}
             <SidebarMenu className="gap-0.5 group-data-[collapsible=icon]:items-center">
               {group.items.map((item) => (
                 <SidebarMenuItem key={item.to}>
                   {/* The selected page's tab slides to it from the last one. It sits
                       behind the button, which clips what overflows it. */}
-                  {item.active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-sidebar-accent group-data-[collapsible=icon]:inset-x-auto group-data-[collapsible=icon]:left-1/2 group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:-translate-x-1/2" aria-hidden="true" />}
+                  {item.active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-sidebar-accent group-data-[collapsible=icon]:inset-x-auto group-data-[collapsible=icon]:left-1/2 group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:-translate-x-1/2 before:absolute before:inset-y-2 before:left-0 before:w-0.75 before:rounded-full before:bg-brand" aria-hidden="true" />}
                   <SidebarMenuButton
                     isActive={item.active}
                     tooltip={item.label}
-                    className={cn("gap-2.5 rounded-lg px-2.5 font-normal text-sidebar-muted ring-sidebar-ring group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! relative z-1 transition-colors duration-200 hover:bg-sidebar-foreground/5 hover:text-sidebar-foreground data-active:bg-transparent data-active:font-medium data-active:text-sidebar-accent-foreground data-active:hover:bg-transparent data-active:hover:text-sidebar-accent-foreground [&_svg]:size-[1.125rem]! [&_svg]:text-current", roomy ? "h-9" : "h-8")}
+                    className="gap-2.5 rounded-lg px-2.5 font-normal text-sidebar-muted ring-sidebar-ring group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! relative z-1 transition-colors duration-200 hover:bg-sidebar-foreground/5 hover:text-sidebar-foreground data-active:bg-transparent data-active:font-medium data-active:text-sidebar-accent-foreground data-active:hover:bg-transparent data-active:hover:text-sidebar-accent-foreground [&_svg]:size-[1.125rem]! [&_svg]:text-current h-8.5"
                     render={<Link to={item.to as "/"} aria-label={item.label} aria-current={item.active ? "page" : undefined} onClick={() => setOpenMobile(false)} />}
                   >
                     <item.icon />
@@ -91,4 +92,4 @@ export function Sidebar({ tagline, head, groups, roomy }: { tagline: string; hea
 
 // switcherTrigger is the look of a menu at the head of the sidebar that
 // changes what the pages under it are of.
-export const switcherTrigger = "flex h-10 w-full items-center gap-2.5 rounded-lg px-1.5 text-left text-sm outline-sidebar-ring transition-colors focus-visible:outline-2 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0";
+export const switcherTrigger = "flex h-10 w-full items-center gap-2.5 rounded-lg border bg-card px-2 text-left text-sm outline-sidebar-ring transition-colors hover:bg-background focus-visible:outline-2 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0";
