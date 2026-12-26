@@ -162,6 +162,7 @@
     "dates": "日期"
   },
   "embed": {
+    "all": "查看全部待处理",
     "open": "打开",
     "failed": "{{name}} 没有正常响应：{{reason}}",
     "refused": "这个账号不能使用 {{name}}。",

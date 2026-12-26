@@ -1,5 +1,5 @@
 import type { QueryClient, UseQueryResult } from "@tanstack/react-query";
-import { type AnyRouter, RouterContextProvider, type RouterHistory } from "@tanstack/react-router";
+import { type AnyRouter, Link, RouterContextProvider, type RouterHistory } from "@tanstack/react-router";
 import { CircleCheck, Unplug } from "lucide-react";
 import { type ComponentType, createContext, type ReactNode, Suspense, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,7 @@ import { ErrorAlert } from "./error-alert";
 import { type Host, historyUnder, useHost } from "./lib/host";
 import { addI18n, type Texts } from "./lib/i18n";
 import type { WardProvider } from "./lib/ward";
+import { moreLink } from "./overview";
 import { Section } from "./section";
 import { Skeleton } from "./ui/skeleton";
 
@@ -233,7 +234,8 @@ export interface HomeFigure {
 
 // HomeBody fills a console's card on the host's first page: up to three
 // figures and, under them, what waits for somebody, as Todos, or done, a line
-// that says that nothing does.
+// that says that nothing does. It shows four of them, so that no card pushes the
+// others off the page, and leads to the console for the rest.
 export function HomeBody({ figures, count, done, loading, error, children }: { figures: HomeFigure[]; count: number; done: string; loading?: boolean; error?: Error | null; children?: ReactNode }) {
   const { t } = useTranslation();
   if (error) return <ErrorAlert error={error} className="m-4 w-auto sm:m-5" />;
@@ -260,7 +262,10 @@ export function HomeBody({ figures, count, done, loading, error, children }: { f
         ))}
       </dl>
       {count > 0 ? (
-        <ul className="@container/todos flex-1 divide-y border-t">{children}</ul>
+        <div className="group/waiting flex flex-1 flex-col border-t">
+          <ul className="@container/todos divide-y [&>li:nth-child(n+5)]:hidden">{children}</ul>
+          <Link to="/" className={cn(moreLink, "hidden self-start px-4 py-3 group-has-[li:nth-child(5)]/waiting:block sm:px-5")}>{t("embed.all")}</Link>
+        </div>
       ) : (
         <p className="flex flex-1 items-center gap-2.5 border-t px-4 py-3.5 text-sm text-muted-foreground sm:px-5">
           <CircleCheck className="size-4.5 shrink-0 text-success" aria-hidden="true" />

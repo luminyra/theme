@@ -162,6 +162,7 @@
     "dates": "Dates"
   },
   "embed": {
+    "all": "See everything that waits",
     "open": "Open",
     "failed": "{{name}} did not answer: {{reason}}",
     "refused": "This account may not use {{name}}.",
