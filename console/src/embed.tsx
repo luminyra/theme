@@ -27,6 +27,12 @@ export interface Connection {
   server: string;
   // bearer is the access token to send, fresh; it fails with SessionOver.
   bearer: () => Promise<string>;
+  // actFor makes the session speak for one of the operator's organizations in
+  // ward, or for none when empty; bearer gives its tokens from then on. It
+  // fails, and changes nothing, for an organization that they are not in. It is
+  // there only where the service has a session of its own: one that others
+  // share is not for a console to switch.
+  actFor?: (organization: string) => Promise<void>;
   // ward is where the operator signed in, and to which app.
   ward: WardProvider;
   // expired tells the host that the service refused the token with 401.

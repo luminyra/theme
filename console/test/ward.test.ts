@@ -171,3 +171,21 @@ test("a callback is known by the sign-in it answers, and a token is renewed when
   answer = () => ({ status: 400, json: { error: "invalid_grant" } });
   await assert.rejects(ward.renewed(), SessionOver);
 });
+
+test("a session is made to speak for an organization, and stays as it was when ward refuses", async () => {
+  session(5);
+  const ward = make();
+  // A refresh is under way: ward would take a second one of the same token for
+  // a stolen one.
+  const before = ward.bearer();
+  await ward.actFor("org-1");
+  await before;
+  assert.deepEqual(asked.map((a) => [a.get("refresh_token"), a.get("organization")]), [["r1", null], ["r2", "org-1"]]);
+  answer = () => ({ status: 400, json: { error: "invalid_request" } });
+  await assert.rejects(ward.actFor("org-2"), SignInError);
+  assert.equal(await ward.bearer(), "new");
+  answer = () => ({ json: { access_token: "own", refresh_token: "r4", expires_in: 900 } });
+  await ward.actFor("");
+  assert.equal(asked.at(-1)!.get("organization"), "");
+  assert.equal(await ward.bearer(), "own");
+});
