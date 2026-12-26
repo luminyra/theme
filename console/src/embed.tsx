@@ -15,7 +15,7 @@ import { moreLink } from "./overview";
 import { Section } from "./section";
 import { Skeleton } from "./ui/skeleton";
 
-// A service's console can stand alone or be embedded in bridge, the console of
+// A service's console can stand alone or be embedded in deck, the console of
 // all services. This is what the two agree on; README.md, "Embedding a
 // console", says how a console comes to have it.
 

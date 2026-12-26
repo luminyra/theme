@@ -17,7 +17,7 @@ export const products: Record<string, { accent: OwnAccent }> = {
   murmur: { accent: "plum" },
   lark: { accent: "sky" },
   // The console of all of them.
-  bridge: { accent: "indigo" },
+  deck: { accent: "indigo" },
 };
 
 // ownAccent is the theme color of a console's own; blue for one not listed.

@@ -23,7 +23,7 @@ It ships TypeScript source, which the console's Vite compiles. What it needs, fr
 | Apps | `app-mark` and `lib/apps`: see [Apps and their icons](#apps-and-their-icons) |
 | Detail pages | `detail-header`, `section`, `facts` |
 | Forms and dialogs | `form-dialog`, `form-section`, `form-field`, `confirm-dialog`, `secret-dialog`, `select-dropdown`, `combobox-dropdown`, `check-list`, `tag-input`, `date-picker`, `segmented`, `accent-picker` |
-| In bridge | `embed`, `lib/host`: see [Embedding a console](#embedding-a-console) |
+| In deck | `embed`, `lib/host`: see [Embedding a console](#embedding-a-console) |
 | States | `error-alert`, `empty-state`, `booting`, `ui/skeleton` |
 | Signing in | `entry-page`, with the `look-menus` for the language and the scheme in its corner; `lib/ward` signs in at [ward](https://github.com/luminyra/ward), keeps the session in the tab and renews it; `lib/oidc` holds the protocol's checks alone |
 | Basic controls | `ui/*`, [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com) |
@@ -46,7 +46,7 @@ The first of these decides: what was just picked on the page, the cookies, what 
 
 ## A color for each console
 
-Each console has a theme color of its own, in `lib/products`, so that one sees which it is: ward blue, weir teal, quay violet, mast orange, coffer graphite, bell pink, till green, crate butter, murmur plum, lark sky and bridge, the console of them all, indigo. It holds until the user picks a color, which then holds in all consoles that share a look; "The console's own" goes back. The color of a state never follows it: `ok`, `warn`, `bad` and `info` are the same everywhere.
+Each console has a theme color of its own, in `lib/products`, so that one sees which it is: ward blue, weir teal, quay violet, mast orange, coffer graphite, bell pink, till green, crate butter, murmur plum, lark sky and deck, the console of them all, indigo. It holds until the user picks a color, which then holds in all consoles that share a look; "The console's own" goes back. The color of a state never follows it: `ok`, `warn`, `bad` and `info` are the same everywhere.
 
 ## Apps and their icons
 
@@ -125,21 +125,21 @@ The colors come with the package: add the console to `lib/products` with a color
 
 ## Embedding a console
 
-[bridge](https://github.com/luminyra/bridge) is one console for all services. It shows the pages of each service's console, which stay in the service's repository and go on working by themselves. [till](https://github.com/luminyra/till/tree/main/web) is the one to look at while following these steps.
+[deck](https://github.com/luminyra/deck) is one console for all services. It shows the pages of each service's console, which stay in the service's repository and go on working by themselves. [till](https://github.com/luminyra/till/tree/main/web) is the one to look at while following these steps.
 
-A console exports a `Module` (`embed`), which `defineModule` makes: `connect`, called once with where the service is and how to get a token; `View`, the console without its frame; `Home`, the body of a card on bridge's first page; `Person`, what the service knows of one user, if it knows users; and `apps`, those it serves, if it has any. bridge draws them inside a `HostContext`. Each console keeps its own router, query client and texts, so its pages, `<Link to="/payments">` and `getRouteApi("/")` included, need no change.
+A console exports a `Module` (`embed`), which `defineModule` makes: `connect`, called once with where the service is and how to get a token; `View`, the console without its frame; `Home`, the body of a card on deck's first page; `Person`, what the service knows of one user, if it knows users; and `apps`, those it serves, if it has any. deck draws them inside a `HostContext`. Each console keeps its own router, query client and texts, so its pages, `<Link to="/payments">` and `getRouteApi("/")` included, need no change.
 
 1. **Texts.** Add `src/lib/text.ts` with `export const i18n = createInstance()`. Have `src/i18n.ts` export `texts: Texts` in place of `ready`. In every file that imports `i18next` for more than a type, import `i18n` from `lib/text` instead, by a relative path with `.ts` where Node's tests read the file.
 2. **What is its own.** Move the product and the query client from `main.tsx` to `src/own.ts`, with the `Register` of TanStack Query. `main.tsx` keeps `startTheme`, `await startI18n({ name, ...texts })` and `renderConsole(<App />, { product, i18n: texts.i18n, queryClient: queryClient(expireSession) })`.
 3. **The router.** Export `makeRouter = (at: RouterPlace) => createRouter({ routeTree, ...at, … })` and its type for `Register`; `app.tsx` calls it once with `createHashHistory()`. Nothing else may import a router: use `useNavigate`.
-4. **The API client.** Add `connect(to: Connection)` to `lib/api.ts`, which sets the server and the source of the token in place of `config.json` and the console's own session. A console that switches its session to a ward organization does it through the connection's `actFor`, and asks ward itself with `bearer` and `ward`; without `actFor`, as where services share the session, it does not offer to. A 401 must reach the query client as an error with `status: 401`; that is how bridge hears of it.
-5. **The app.** If pages are of one app, tie them to the one picked in bridge with `useHostApp(page, go, always)`, in the layout, and draw the page only once it returns true. `page` is the app of the open page, `""` where the page may be of one app and says none, and `null` where it has nothing to do with apps; `go` takes the page to another app; `always` says that the console has no page of every app. Leave out the console's own switcher and its filter by app when `useHost()` is there, show `Unserved` for an app that the service does not have, and give the links of the sidebar and the search the app that is picked.
+4. **The API client.** Add `connect(to: Connection)` to `lib/api.ts`, which sets the server and the source of the token in place of `config.json` and the console's own session. A console that switches its session to a ward organization does it through the connection's `actFor`, and asks ward itself with `bearer` and `ward`; without `actFor`, as where services share the session, it does not offer to. A 401 must reach the query client as an error with `status: 401`; that is how deck hears of it.
+5. **The app.** If pages are of one app, tie them to the one picked in deck with `useHostApp(page, go, always)`, in the layout, and draw the page only once it returns true. `page` is the app of the open page, `""` where the page may be of one app and says none, and `null` where it has nothing to do with apps; `go` takes the page to another app; `always` says that the console has no page of every app. Leave out the console's own switcher and its filter by app when `useHost()` is there, show `Unserved` for an app that the service does not have, and give the links of the sidebar and the search the app that is picked.
 6. **`src/embed.tsx`**: `import "@/zod"` first, then a default export of `defineModule({ product, texts, connect, client, router, Session, View, Home, Person, apps })`. `Session` asks the service who is signed in and hands it on through `SessionGate`; it does what `App` does after the sign-in.
 7. **`Home`** is a `HomeBody`: up to three figures and, as `Todo`s, what waits for somebody, by one or two light requests, for the picked app or for all. **`Person`** is given `app`, ward's ID of the app, and `user`, ward's ID of the user, and shows a few `Section`s that link into the console. Neither has an `h1`. Two landmarks on a page may not have the same name, so call a section after what is in it.
 8. **`src/embed.css`** holds `@source "./";` and the colors that only this console has, which `styles.css` then imports.
 9. **The package.** In `package.json`: a `version`; `exports` with `./embed` (types from `embed.d.ts`, a copy of till's, and the source by default), `./embed.css` and `./look`; `files` with `embed.d.ts`, `look/mock.ts` and `src`; `sideEffects`; and `@luminyra/console` moved from `dependencies` to `devDependencies` and named `"*"` in `peerDependencies`. pnpm refuses a package from git that depends on another from git, and the page must have one copy.
 10. **The mock.** Export the service's API from `look/mock.ts` as `api`, apart from the plugin that also plays ward, with its states in the address (`/look-error/v1/…`). Use ward's IDs for apps, the same as till's mock, so that they fit together.
-11. **In bridge**, follow [Adding a console](https://github.com/luminyra/bridge#adding-a-console).
+11. **In deck**, follow [Adding a console](https://github.com/luminyra/deck#adding-a-console).
 
 The console's own tests must pass as before: standing alone, nothing about it changes.
 

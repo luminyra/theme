@@ -12,7 +12,7 @@
 - [`AppMark`](console/README.md#apps-and-their-icons) and `lib/apps` in `@luminyra/console`: an app's icon as it is set at ward, or the letters of its name, in the four sizes that the consoles have. They take the place of a component of each console's own. The tint of the letters is by the app's ID, the same everywhere, and `tintAt`, which gave tints by order, is gone. A console needs ward's origin in `img-src` of its `Content-Security-Policy`.
 - [Embedding a console](console/README.md#embedding-a-console): `embed`, `lib/host` and the Vite plugin `embedConsoles` in `@luminyra/console`, by which one console shows the pages of others: `defineModule`, `HomeBody`, which shows four of what waits and leads to the rest, `SessionGate`, `Unserved`, `useHost` and `useHostApp`. The `Shell` of an embedded console draws no frame, and its sidebar, crumbs and search stand in the page's. Its `Connection` has the token and, for a service with a session of its own, `actFor`, which makes that speak for a ward organization.
 - `readPart` in `lib/pages`: reads on over empty pages of a list while more follow. `createWard` has `claims`, `expects` and `renewed`. `StateBar` has the tone `info`.
-- The theme colors sky, indigo and plum, and colors for the consoles of crate, murmur, lark and bridge.
+- The theme colors sky, indigo and plum, and colors for the consoles of crate, murmur, lark and deck.
 - `--lm-info` and `text-info`: the color of what is under way, blue in every theme color.
 
 ### Changed
